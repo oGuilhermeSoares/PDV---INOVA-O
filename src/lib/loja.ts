@@ -62,7 +62,7 @@ const CONHECIDAS: Record<string, Regra> = {
 const ESCONDIDAS = new Set(["interno"]);
 
 /** Sem maiúsculas, acentos nem espaços nas pontas: "Fotos Depois" = "fotos depois". */
-function chave(nome: string): string {
+export function chave(nome: string): string {
   return nome
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
