@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon, Play, X } from "lucide-react";
 
 import { tipoDoArquivo } from "@/components/ui/ArquivoIcon";
+import { urlDoArquivo } from "@/lib/acesso-a-arquivos/urls";
 import { indiceVizinho, posicao, type ArquivoDaLoja } from "@/lib/loja";
 
 /** Quanto o dedo precisa andar na horizontal para trocar de foto. */
@@ -110,7 +111,7 @@ export function Visualizador({
         ) : tipo === "video" ? (
           <video
             key={atual.id}
-            src={atual.url}
+            src={urlDoArquivo(atual.id, "ver")}
             controls
             playsInline
             className="max-h-full max-w-full rounded-lg"
@@ -121,7 +122,7 @@ export function Visualizador({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={atual.id}
-            src={atual.url}
+            src={urlDoArquivo(atual.id, "ver")}
             alt={atual.nome}
             className="max-h-full max-w-full rounded-lg object-contain"
           />

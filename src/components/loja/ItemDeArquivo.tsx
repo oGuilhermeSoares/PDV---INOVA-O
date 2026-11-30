@@ -6,6 +6,7 @@ import {
   tipoDoArquivo,
 } from "@/components/ui/ArquivoIcon";
 import { buttonStyles } from "@/components/ui/Button";
+import { urlDoArquivo } from "@/lib/acesso-a-arquivos/urls";
 import { acaoDoArquivo, formatarData, type ArquivoDaLoja } from "@/lib/loja";
 
 /**
@@ -14,8 +15,8 @@ import { acaoDoArquivo, formatarData, type ArquivoDaLoja } from "@/lib/loja";
  * navegador; planilha é baixada.
  *
  * Sem `url` (na prévia), o link não leva a lugar nenhum e não baixa nada; sem
- * isso, o navegador baixaria a própria página. O card #12 passa a rota
- * protegida de cada arquivo.
+ * isso, o navegador baixaria a própria página. Com `url`, o link é sempre a
+ * rota protegida do portal (card #12), nunca o endereço do SharePoint.
  */
 export function ItemDeArquivo({ arquivo }: { arquivo: ArquivoDaLoja }) {
   const tipo = tipoDoArquivo(arquivo.nome);
@@ -39,7 +40,11 @@ export function ItemDeArquivo({ arquivo }: { arquivo: ArquivoDaLoja }) {
         </p>
       </div>
       <a
-        href={arquivo.url ?? "#sem-arquivo"}
+        href={
+          arquivo.url
+            ? urlDoArquivo(arquivo.id, acao === "baixar" ? "baixar" : "ver")
+            : "#sem-arquivo"
+        }
         download={acao === "baixar" && arquivo.url ? "" : undefined}
         aria-label={`${rotulo} ${arquivo.nome}`}
         className={buttonStyles({
