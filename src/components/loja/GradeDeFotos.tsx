@@ -6,6 +6,7 @@ import { ChevronDown, ImageIcon, Play } from "lucide-react";
 
 import { tipoDoArquivo } from "@/components/ui/ArquivoIcon";
 import { Button } from "@/components/ui/Button";
+import { urlDoArquivo } from "@/lib/acesso-a-arquivos/urls";
 import { posicao, type ArquivoDaLoja } from "@/lib/loja";
 
 import { Visualizador } from "./Visualizador";
@@ -62,7 +63,7 @@ export function GradeDeFotos({ arquivos }: { arquivos: ArquivoDaLoja[] }) {
                   // arquivos privados.
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={arquivo.url}
+                    src={urlDoArquivo(arquivo.id, "miniatura", "media")}
                     alt=""
                     loading="lazy"
                     className="size-full object-cover transition-transform duration-300 group-hover:scale-105"

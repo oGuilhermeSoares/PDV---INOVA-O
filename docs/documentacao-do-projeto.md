@@ -157,6 +157,8 @@ Esboço da tela no celular:
 - Vídeos tocam no navegador e PDFs abrem no navegador. Planilhas são baixadas.
 - O seletor no topo aparece quando o associado tem mais de uma loja.
 
+Cada arquivo abre, baixa ou mostra a miniatura por uma rota do portal (`/arquivos/[itemId]/ver`, `/baixar` e `/miniatura`), que confere a permissão antes de entregar. Essas rotas estão escritas e testadas com dublês; falta ligar o Graph, o vínculo das pastas e o login (cards #4, #5/#8 e #6/#10). Veja [docs/cards/12-acesso-protegido-arquivos.md](cards/12-acesso-protegido-arquivos.md).
+
 ### 6.3 O associado envia fotos e vídeos
 
 1. Toca em **Enviar fotos e vídeos**. No celular, isso abre a galeria ou a câmera.
@@ -299,6 +301,9 @@ sequenceDiagram
 
 - Cada pedido de arquivo passa por uma rota do portal. Ela confere a sessão e se o arquivo está **dentro de uma pasta ligada àquele associado**. Só então redireciona para um link curto do SharePoint.
 - Nenhum link do SharePoint vai para a página sem essa checagem.
+- A checagem compara ids e drive, nunca nomes ou caminhos, e falha fechada: qualquer dúvida nega. Arquivo de outro associado, em `Interno`, apagado ou que não existe recebe a mesma resposta (404), para não revelar o que existe. O setor vê tudo o que está dentro da pasta das lojas, inclusive `Interno`.
+- Sem sessão, quem clicou no link vai para o login e volta ao arquivo depois; uma imagem ou vídeo da página recebe 401. O endereço de volta só aceita as rotas de ver e baixar do portal.
+- O redirecionamento não fica em cache e não manda a página de origem ao SharePoint. A miniatura passa pelo portal, só como imagem (JPEG, PNG, WebP ou GIF), com até 2 MiB e 8 segundos.
 
 **Enviar arquivos**
 

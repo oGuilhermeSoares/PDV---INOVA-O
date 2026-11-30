@@ -39,6 +39,8 @@ A entrada do associado (`/entrar`) é uma página de apresentação, no estilo d
 
 Depois de entrar, o associado vê a tela da loja (`src/components/loja`): os relatórios, o estudo de mercado e as fotos e vídeos de antes e depois. Ela é tela de trabalho e segue o design system do portal; o estilo do clinia fica só na entrada.
 
+Cada arquivo da tela abre por uma rota do portal (card [#12](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/12)): `/arquivos/[itemId]/ver`, `/baixar` e `/miniatura`. A rota confere a sessão e se o arquivo está numa pasta ligada ao associado (fora de "Interno"), e só então redireciona ao link do SharePoint ou repassa a miniatura. Arquivo de outro associado dá 404, igual a um que não existe, e o link do SharePoint nunca vai para a página. O setor usa as mesmas rotas. A lógica fica em `src/lib/acesso-a-arquivos`; as rotas respondem 503 até os cards #4, #5/#8 e #6/#10 ligarem as portas. Detalhes em [docs/cards/12-acesso-protegido-arquivos.md](docs/cards/12-acesso-protegido-arquivos.md).
+
 O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`). Nela o associado escolhe a loja e se o material é de antes ou de depois, escolhe os arquivos e acompanha uma barra por arquivo. Por enquanto, o envio é simulado; o envio de verdade para o SharePoint é a segunda parte do card [#20](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/20).
 
 Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
