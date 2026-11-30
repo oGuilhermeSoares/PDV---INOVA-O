@@ -1,4 +1,10 @@
 import { tipoDoArquivo } from "@/components/ui/ArquivoIcon";
+import { TAMANHO_MAXIMO } from "@/lib/envios/limites";
+import {
+  ACCEPT,
+  EXTENSOES_ACEITAS,
+  extensaoDe,
+} from "@/lib/envios/nome-de-envio";
 
 // Regras da tela de envio, sem depender do SharePoint. Seguem a seção 6.3 da
 // documentação e as perguntas 1 (o associado escolhe antes ou depois) e 5 (até
@@ -57,15 +63,12 @@ export type EstadoInicialDoEnvio = {
   erros?: ErrosDoEnvio;
 };
 
-const EXTENSOES_DE_FOTO = ["jpg", "jpeg", "png", "heic"];
-const EXTENSOES_DE_VIDEO = ["mp4", "mov"];
+// O `accept` e as extensões aceitas vêm de `envios/nome-de-envio`, a fonte
+// única que o servidor também usa.
+export { ACCEPT };
 
-/** O `accept` do campo: a extensão vale no Windows, o tipo no celular. */
-export const ACCEPT =
-  ".jpg,.jpeg,.png,.heic,.mp4,.mov,image/jpeg,image/png,image/heic,video/mp4,video/quicktime";
-
-/** 1 GB, em base 1000, como o celular mostra o tamanho (pergunta 5). */
-export const TAMANHO_MAXIMO = 1_000_000_000;
+/** 1 GB (pergunta 5). O valor fica em `envios/limites`, que o servidor também usa. */
+export { TAMANHO_MAXIMO };
 
 export const DICA_DOS_TIPOS = "JPG, PNG, HEIC, MP4 ou MOV, até 1 GB cada";
 
@@ -90,12 +93,6 @@ export const SECAO_DO_MOMENTO: Record<Momento, string> = {
   depois: "Fotos e vídeos: depois",
 };
 
-/** A extensão depois do último ponto, em minúsculas ("" sem ponto). */
-function extensao(nome: string): string {
-  const ponto = nome.lastIndexOf(".");
-  return ponto < 0 ? "" : nome.slice(ponto + 1).toLowerCase();
-}
-
 /**
  * Por que o arquivo não vai, ou `null`. O tipo sai da extensão: o Windows e o
  * Chrome deixam o HEIC sem tipo (MIME).
@@ -107,8 +104,8 @@ export function motivoDaRecusa({
   nome: string;
   tamanho: number;
 }): MotivoDaRecusa | null {
-  const ext = extensao(nome);
-  if (![...EXTENSOES_DE_FOTO, ...EXTENSOES_DE_VIDEO].includes(ext)) {
+  const ext = extensaoDe(nome);
+  if (!EXTENSOES_ACEITAS.includes(ext)) {
     return "tipo";
   }
   if (tamanho === 0) return "vazio";

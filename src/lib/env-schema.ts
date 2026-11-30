@@ -34,6 +34,11 @@ export const envSchema = z.object({
   SHAREPOINT_DRIVE_ID: opcional(z.string().trim().min(1)),
   SHAREPOINT_PASTA_LOJAS_ID: opcional(z.string().trim().min(1)),
 
+  // Assina os tokens do envio de fotos e vídeos (card #20)
+  ENVIO_SEGREDO: opcional(
+    z.string().min(32, "precisa ter pelo menos 32 caracteres"),
+  ),
+
   // Caixa do setor que envia os e-mails (card #9)
   EMAIL_REMETENTE: opcional(z.email("precisa ser um e-mail")),
 });

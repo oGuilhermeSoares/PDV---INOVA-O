@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { AVISO_DA_TELA } from "@/components/envio/FormularioDeEnvio";
 import { TelaDeEnvio } from "@/components/envio/TelaDeEnvio";
 import {
   ERROS,
@@ -71,6 +72,38 @@ describe("TelaDeEnvio", () => {
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain("Enviando…");
     expect(html).toMatch(/<fieldset[^>]*disabled=""/);
+  });
+
+  test("enviando: pede para manter a tela aberta, fora da região ao vivo", () => {
+    const html = tela({
+      momento: "antes",
+      fila: [
+        item("IMG_2041.HEIC", "enviando", { progresso: 0.2 }),
+        item("IMG_2042.HEIC", "enviando", { progresso: 0.5 }),
+        item("IMG_2043.HEIC", "enviando", { progresso: 0.9 }),
+        item("IMG_2044.HEIC", "pronto"),
+      ],
+    });
+    expect(html).toContain(AVISO_DA_TELA);
+    expect(html.match(/role="progressbar"/g)).toHaveLength(3);
+    expect(html).toContain("Na fila");
+    const aoVivo = html.match(/<div aria-live="polite"[^>]*>([^<]*)</);
+    expect(aoVivo?.[0]).toContain('aria-atomic="true"');
+    expect(aoVivo?.[1]).toBe("0 de 4 enviados");
+  });
+
+  test("fora do envio, sem o aviso da tela", () => {
+    expect(tela()).not.toContain(AVISO_DA_TELA);
+    expect(tela({ fila: fotos(2, "pronto") })).not.toContain(AVISO_DA_TELA);
+    expect(
+      tela({
+        momento: "antes",
+        fila: [...fotos(1, "enviado"), item("VID_0008.MOV", "falhou")],
+      }),
+    ).not.toContain(AVISO_DA_TELA);
+    expect(tela({ momento: "antes", fila: fotos(2, "enviado") })).not.toContain(
+      AVISO_DA_TELA,
+    );
   });
 
   test("com falha: o aviso e o Tentar de novo", () => {

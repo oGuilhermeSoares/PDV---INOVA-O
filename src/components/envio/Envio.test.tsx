@@ -142,6 +142,21 @@ describe("LinhaDoArquivo", () => {
     expect(html).not.toContain("Tirar");
   });
 
+  test("falhou com o motivo do erro: a frase dele no lugar da padrão", () => {
+    const html = renderizar(
+      <ul>
+        <LinhaDoArquivo
+          arquivo={foto({ situacao: "falhou" })}
+          fase="com-falha"
+          aoTirar={nada}
+          motivoDaFalha="A sessão de envio expirou."
+        />
+      </ul>,
+    );
+    expect(html).toContain("A sessão de envio expirou.");
+    expect(html).not.toContain(MENSAGEM_DE_FALHA);
+  });
+
   test("falhou: a mensagem, e dá para tirar", () => {
     const html = linha(foto({ situacao: "falhou" }), "com-falha");
     expect(html).toContain(MENSAGEM_DE_FALHA);
@@ -174,6 +189,25 @@ describe("AreaDeArquivos", () => {
     const html = area([foto()]);
     expect(html).toContain("Escolher mais");
     expect(html).toContain('aria-label="Arquivos escolhidos"');
+  });
+
+  test("o input não força a câmera: galeria e câmera pelo accept", () => {
+    const html = area([]);
+    expect(html).not.toContain("capture");
+  });
+
+  test("a linha que falhou mostra o motivo dela", () => {
+    const html = renderizar(
+      <AreaDeArquivos
+        fila={[foto({ situacao: "falhou" })]}
+        fase="com-falha"
+        aoEscolher={nada}
+        aoTirar={nada}
+        motivosDaFalha={{ "IMG_2041.HEIC": "O portal não respondeu." }}
+        refDoBotao={createRef()}
+      />,
+    );
+    expect(html).toContain("O portal não respondeu.");
   });
 
   test("durante o envio, não dá para escolher", () => {

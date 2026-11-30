@@ -50,6 +50,16 @@ describe("envSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
+  test("recusa ENVIO_SEGREDO curto e aceita ausente", () => {
+    expect(
+      envSchema.safeParse({ ...minimo, ENVIO_SEGREDO: "curto" }).success,
+    ).toBe(false);
+    expect(envSchema.safeParse(minimo).success).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, ENVIO_SEGREDO: "e".repeat(32) }).success,
+    ).toBe(true);
+  });
+
   test(".env.example tem exatamente as chaves do schema", () => {
     const exemplo = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     const chavesExemplo = exemplo

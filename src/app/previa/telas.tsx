@@ -65,12 +65,17 @@ function codigo({
   );
 }
 
-function envio(estadoInicial?: EstadoInicialDoEnvio, lojas = UMA_LOJA) {
+function envio(
+  estadoInicial?: EstadoInicialDoEnvio,
+  lojas = UMA_LOJA,
+  falhaNoMeio?: string,
+) {
   return (
     <EnvioDaPrevia
       lojas={lojas}
       lojaId={JUMALTI.id}
       estadoInicial={estadoInicial}
+      falhaNoMeio={falhaNoMeio}
     />
   );
 }
@@ -249,6 +254,18 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         i === LEVA_DE_EXEMPLO.length - 1 ? "falhou" : "enviado",
       ),
     }),
+  },
+  "envio-falha-no-meio": {
+    titulo: "Um arquivo cai no meio (clique em Enviar)",
+    grupo: "Envio",
+    tela: envio(
+      {
+        momento: "antes",
+        fila: filaDeExemplo(LEVA_DE_EXEMPLO, () => "pronto"),
+      },
+      UMA_LOJA,
+      LEVA_DE_EXEMPLO[4].nome,
+    ),
   },
   "envio-concluido": {
     titulo: "Envio concluído",
