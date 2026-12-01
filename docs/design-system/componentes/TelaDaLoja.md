@@ -11,7 +11,7 @@ A tela que o associado vê depois de entrar: o material da loja, numa rolagem s�
   loja={{ id, nome }}
   lojas={[{ id, nome, href }]} // todas as lojas do grupo, com a atual
   secoes={montarSecoes(pastas)}
-  enviarHref="/…" // a tela de envio desta loja
+  enviarHref="/…" // opcional: sem ele, o botão de envio some
   erro={false} // true quando o SharePoint não respondeu
 />
 ```
@@ -29,7 +29,9 @@ O nome da loja passa por `nomeDaLoja` no `h1` e no seletor. As pastas seguem "Lo
 
 Com `erro`, as seções saem e entram um [Aviso](Aviso.md) de erro ("Não deu para carregar o material agora. Tente de novo em alguns minutos.") e o botão "Tentar de novo", que pede a página de novo ao servidor.
 
-"Enviar fotos e vídeos" é um link com cara de botão principal para a [tela de envio](TelaDeEnvio.md) (`enviarHref`).
+"Enviar fotos e vídeos" é um link com cara de botão principal para a [tela de envio](TelaDeEnvio.md) (`enviarHref`). Sem `enviarHref`, o botão não aparece (as páginas reais `/loja` ainda não passam o link, até o envio de verdade do card #20).
+
+As páginas reais ficam em `src/app/loja` (card #11): `/loja` leva à primeira loja e `/loja/[lojaId]` monta esta tela com o que `carregarAreaDoAssociado` devolve. Veja [docs/cards/11-area-do-associado.md](../../cards/11-area-do-associado.md).
 
 ## Ordem das seções
 
@@ -44,7 +46,7 @@ Com `erro`, as seções saem e entram um [Aviso](Aviso.md) de erro ("Não deu pa
 | Qualquer outra pasta | O próprio nome, no fim | documentos |
 | `Interno`            | Não aparece            |            |
 
-Os nomes das pastas são comparados sem maiúsculas, acentos nem espaços nas pontas: "Fotos Depois" e " fotos depois " viram a mesma seção.
+Os nomes das pastas são comparados sem maiúsculas, acentos, pontuação nem espaços repetidos, e por igualdade: "Fotos Depois", " fotos-depois " e "Depois" viram a mesma seção; "Fotos antes 2" e "Antes e depois" não casam e viram seções próprias. `Estudo` e `Estudo de mercado` valem como `Estudos`. "Interno" e variantes ("Interno.", "\_Interno") ficam escondidas, com o mesmo critério do acesso protegido.
 
 ## BarraDaLoja
 
@@ -62,17 +64,17 @@ Barra fixa, em `petroleo-900` sólido, com o logo, "Portal PDV" e "Sair". É só
 O cartão de uma seção. O título é `h2` (`font-titulo`, tamanho `secao`), ao lado de "Atualizado em dd/mm/aaaa · N itens", com a data do arquivo mais recente no horário de Brasília.
 
 - **Documentos:** uma lista de [ItemDeArquivo](#itemdearquivo).
-- **Fotos:** a [GradeDeFotos](#gradedefotos), passada em `children`.
+- **Fotos:** a [GradeDeFotos](#gradedefotos), passada em `children`, só com foto e vídeo. Um PDF ou outro arquivo que não é mídia aparece numa lista abaixo da grade, no mesmo cartão.
 - **Vazia:** um [EmptyState](EmptyState.md) com `as="h3"` e o texto da seção, que diz o que vai aparecer ali ("O relatório da assessoria aparece aqui depois da visita da equipe.").
 
 ## ItemDeArquivo
 
 Uma linha: o [ícone do tipo](ArquivoIcon.md) numa caixa `primary-light`, o nome inteiro (quebra a linha, nunca é cortado), o tipo com a data e a ação.
 
-| Tipo               | Ação   | Botão                      |
-| ------------------ | ------ | -------------------------- |
-| PDF, foto e vídeo  | Abrir  | "Abrir" com `ChevronRight` |
-| Planilha e o resto | Baixar | "Baixar" com `Download`    |
+| Tipo               | Ação   | Botão                                                                      |
+| ------------------ | ------ | -------------------------------------------------------------------------- |
+| PDF, foto e vídeo  | Abrir  | "Abrir" com `ChevronRight` (o PDF abre em outra aba, com `rel="noopener"`) |
+| Planilha e o resto | Baixar | "Baixar" com `Download`                                                    |
 
 Abaixo de 640 px, o botão desce para a linha de baixo, alinhado com o nome: ao lado, ele espremeria um nome longo em quatro linhas.
 

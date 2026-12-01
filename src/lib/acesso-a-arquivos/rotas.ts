@@ -2,6 +2,7 @@ import "server-only";
 
 import { conferirAcessoAoItem } from "@/lib/acesso-a-arquivos/conferir-acesso";
 import { ehNavegacao, urlDeLogin } from "@/lib/acesso-a-arquivos/login";
+import { nomeDoErro } from "@/lib/acesso-a-arquivos/nome-do-erro";
 import {
   lerMiniatura,
   tamanhoDaMiniatura,
@@ -86,9 +87,6 @@ function linkDoGraphValido(url: string | undefined): url is string {
     return false;
   }
 }
-
-const nomeDoErro = (e: unknown): string =>
-  e instanceof Error ? e.name : typeof e;
 
 export function criarRotasDeArquivo(
   obterDependencias: () => DependenciasDeAcesso | Promise<DependenciasDeAcesso>,
