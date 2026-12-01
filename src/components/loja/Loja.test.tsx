@@ -185,7 +185,7 @@ describe("Visualizador", () => {
         <Visualizador
           arquivos={arquivos}
           indice={indice}
-          aberto={false}
+          aberto
           aoMudar={() => {}}
           aoFechar={() => {}}
         />,
@@ -206,7 +206,7 @@ describe("Visualizador", () => {
         <Visualizador
           arquivos={[arquivo("Foto.jpeg"), arquivo("Video.mp4")]}
           indice={indice}
-          aberto={false}
+          aberto
           aoMudar={() => {}}
           aoFechar={() => {}}
         />,

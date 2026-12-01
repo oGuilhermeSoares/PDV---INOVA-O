@@ -3,7 +3,7 @@ import { Upload } from "lucide-react";
 
 import { Aviso } from "@/components/ui/Aviso";
 import { buttonStyles } from "@/components/ui/Button";
-import { nomeDaLoja, type SecaoDaLoja as Secao } from "@/lib/loja";
+import { ehMidia, nomeDaLoja, type SecaoDaLoja as Secao } from "@/lib/loja";
 
 import { BarraDaLoja } from "./BarraDaLoja";
 import { BotaoTentarDeNovo } from "./BotoesDaLoja";
@@ -14,9 +14,10 @@ import { SeletorDeLoja, type OpcaoDeLoja } from "./SeletorDeLoja";
 /**
  * O que o associado vê depois de entrar: o nome da loja numa faixa petróleo
  * lisa (é tela de trabalho: sem a decoração dos painéis da marca), a troca de
- * loja (com duas ou mais), o link para a tela de envio (`enviarHref`) e as
- * seções na ordem da documentação. Com `erro` (SharePoint fora do ar), um
- * aviso e "Tentar de novo" no lugar das seções.
+ * loja (com duas ou mais), o link para a tela de envio (`enviarHref`; sem ele,
+ * o botão some até a tela de envio existir, card #20) e as seções na ordem da
+ * documentação. Com `erro` (SharePoint fora do ar), um aviso e "Tentar de
+ * novo" no lugar das seções.
  */
 export function TelaDaLoja({
   loja,
@@ -28,7 +29,7 @@ export function TelaDaLoja({
   loja: { id: string; nome: string };
   lojas: OpcaoDeLoja[];
   secoes: Secao[];
-  enviarHref: string;
+  enviarHref?: string;
   erro?: boolean;
 }) {
   return (
@@ -48,15 +49,17 @@ export function TelaDaLoja({
                 <SeletorDeLoja lojas={lojas} atual={loja.id} />
               </div>
             </div>
-            <Link
-              href={enviarHref}
-              className={buttonStyles({
-                className: "shrink-0 self-start md:self-auto",
-              })}
-            >
-              <Upload aria-hidden="true" className="size-5" />
-              Enviar fotos e vídeos
-            </Link>
+            {enviarHref && (
+              <Link
+                href={enviarHref}
+                className={buttonStyles({
+                  className: "shrink-0 self-start md:self-auto",
+                })}
+              >
+                <Upload aria-hidden="true" className="size-5" />
+                Enviar fotos e vídeos
+              </Link>
+            )}
           </div>
         </div>
 
@@ -74,7 +77,9 @@ export function TelaDaLoja({
               {secoes.map((secao) => (
                 <SecaoDaLoja key={secao.id} secao={secao}>
                   {secao.tipo === "fotos" && (
-                    <GradeDeFotos arquivos={secao.arquivos} />
+                    <GradeDeFotos
+                      arquivos={secao.arquivos.filter((a) => ehMidia(a.nome))}
+                    />
                   )}
                 </SecaoDaLoja>
               ))}

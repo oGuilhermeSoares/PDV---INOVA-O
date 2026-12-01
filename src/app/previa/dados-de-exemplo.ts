@@ -1,4 +1,5 @@
 import { motivoDaRecusa, type ArquivoNaFila } from "@/lib/envio";
+import { prepararSecoes } from "@/lib/area-do-associado/preparar-pastas";
 import { montarSecoes, type ArquivoDaLoja, type PastaDaLoja } from "@/lib/loja";
 
 // O caso documentado (documentação do projeto, seção 7): os nomes dos
@@ -129,5 +130,59 @@ export function secoesDaFarmaciaGeral() {
     },
     { nome: "Fotos antes", arquivos: [] },
     { nome: "Fotos Depois", arquivos: [] },
+  ]);
+}
+
+/**
+ * Card #11: a Jumalti com uma pasta extra ("Promoção de Outubro") e arquivos
+ * soltos na raiz, que vão para Relatórios.
+ */
+export function secoesComPastaExtra() {
+  return prepararSecoes([
+    {
+      nome: "",
+      arquivos: arquivos(
+        [
+          "Assessoria GC - Jumauti Ltda (1).pdf",
+          "Planograma da gôndola de dermocosméticos - versão final para impressão.pdf",
+        ],
+        "2026-10-28T10:15:00-03:00",
+      ),
+    },
+    {
+      nome: "Promoção de Outubro",
+      arquivos: arquivos(
+        ["Cartaz A3.pdf", "Tabela de preços.xlsx"],
+        "2026-10-05T09:00:00-03:00",
+      ),
+    },
+    { nome: "Fotos antes", arquivos: arquivos(["Foto 1.jpeg"], "2026-08-10") },
+  ]);
+}
+
+/** Card #11: um PDF solto na pasta de fotos aparece em lista, abaixo da grade. */
+export function secoesComPdfNasFotos() {
+  return prepararSecoes([
+    {
+      nome: "Fotos antes",
+      arquivos: arquivos(
+        ["Vitrine 1.jpeg", "Vitrine 2.jpeg", "Medidas da fachada.pdf"],
+        "2026-08-10T09:44:00-03:00",
+      ),
+    },
+    { nome: "Fotos Depois", arquivos: [] },
+  ]);
+}
+
+/** Card #11: fotos HEIC do iPhone e vídeo MOV, que nem todo navegador toca. */
+export function secoesComHeicEMov() {
+  return prepararSecoes([
+    {
+      nome: "Fotos antes",
+      arquivos: arquivos(
+        ["IMG_2041.HEIC", "IMG_2042.HEIC", "VID_0007.MOV", "Vídeo.mp4"],
+        "2026-11-26T10:12:00-03:00",
+      ),
+    },
   ]);
 }
