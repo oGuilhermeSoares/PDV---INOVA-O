@@ -18,6 +18,7 @@ import {
   secoesDaJumalti,
 } from "./dados-de-exemplo";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
+import { TELAS_DO_ADMIN } from "./telas-do-admin";
 
 const EMAIL = "jo***@gmail.com";
 
@@ -32,7 +33,7 @@ const DUAS_LOJAS = [
 
 type ItemDaPrevia = {
   titulo: string;
-  grupo: "Associado" | "Loja" | "Envio" | "Equipe";
+  grupo: "Associado" | "Loja" | "Envio" | "Equipe" | "Admin";
   /** A página inteira, já no estado. */
   tela: ReactNode;
 };
@@ -278,6 +279,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       aviso: { tom: "erro", texto: MENSAGENS.equipeForaDoDominio },
     }),
   },
+  ...TELAS_DO_ADMIN,
 };
 
 /** O item da prévia, ou nada. Ignora chaves herdadas, como "constructor". */

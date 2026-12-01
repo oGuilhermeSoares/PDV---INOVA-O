@@ -41,7 +41,9 @@ Depois de entrar, o associado vê a tela da loja (`src/components/loja`): os rel
 
 O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`). Nela o associado escolhe a loja e se o material é de antes ou de depois, escolhe os arquivos e acompanha uma barra por arquivo. Por enquanto, o envio é simulado; o envio de verdade para o SharePoint é a segunda parte do card [#20](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/20).
 
-Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
+A equipe cadastra associados e lojas em `/admin/associados` (`src/components/associados`, regras em `src/lib/cadastro`): a lista com busca, o cadastro novo e a página de cada associado, que pode ter várias lojas, cada uma com o seu CNPJ. Associado desativado não recebe código de login (`destinatariosDoCodigo`). Por enquanto, as ações respondem "o cadastro ainda não está disponível" até os cards [#5](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/5) e [#6](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/6). Veja [docs/cards/7-cadastro-associados-lojas.md](docs/cards/7-cadastro-associados-lojas.md).
+
+Para ver as telas de entrada, a tela da loja, a de envio e o cadastro de associados em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
 
