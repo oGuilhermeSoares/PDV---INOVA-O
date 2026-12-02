@@ -165,7 +165,7 @@ Esboço da tela no celular:
 4. Os arquivos entram na pasta da loja no SharePoint. Se já existir um arquivo com o mesmo nome, o novo é renomeado e nada é sobrescrito.
 5. A equipe recebe um aviso único para o envio inteiro, por exemplo: "Drogaria Jumalti enviou 12 fotos e 1 vídeo".
 
-A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade, direto do navegador para o SharePoint, está escrito e testado com dublês; falta ligar o Graph, o login e o banco (cards #3, #4, #5 e #10, e o aviso à equipe do #21). Veja [docs/cards/20-envio-fotos-videos.md](cards/20-envio-fotos-videos.md).
+A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade, direto do navegador para o SharePoint, está escrito e testado com dublês; falta ligar o Graph, o login e o banco (cards #3, #4, #5 e #10, e o e-mail do #9). O aviso à equipe (#21) está escrito: um e-mail por lote, para a caixa do setor (`EMAIL_CAIXA_SETOR`), e a lista dos últimos envios no admin está pronta como componente, ainda sem ligar à página do associado (depende do #6 e do #7). Pendente com a Camila: e-mail ou Teams (pergunta 3). Veja [docs/cards/20-envio-fotos-videos.md](cards/20-envio-fotos-videos.md).
 
 ### 6.4 A equipe publica um relatório e avisa o associado
 
@@ -347,6 +347,8 @@ Todos saem pelo **Microsoft Graph**, a partir de uma caixa do setor que ainda va
 | **Material novo disponível**                   | Associado     | Quando a equipe clica em "avisar associado". Substitui o e-mail com o PDF e o estudo anexados |
 | **O associado enviou fotos e vídeos**          | Equipe de PDV | Depois de um envio, num aviso único para o envio inteiro                                      |
 | **Aviso automático de material novo** (futuro) | Associado     | Quando a equipe sobe arquivo novo no SharePoint (card #18)                                    |
+
+O aviso de envio vai para a caixa do setor (`EMAIL_CAIXA_SETOR`), que pode ser a mesma que envia os códigos. Se a equipe preferir o Teams (pergunta 3), só o adaptador do aviso muda.
 
 Os e-mails usam a identidade visual da Farmácias Associadas e sempre têm uma versão em texto simples.
 

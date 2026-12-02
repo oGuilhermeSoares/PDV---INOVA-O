@@ -18,6 +18,7 @@ import {
   secoesDaJumalti,
 } from "./dados-de-exemplo";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
+import { TELAS_DE_ENVIOS } from "./telas-de-envios";
 
 const EMAIL = "jo***@gmail.com";
 
@@ -275,6 +276,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       fila: filaDeExemplo(LEVA_DE_EXEMPLO, () => "enviado"),
     }),
   },
+  ...TELAS_DE_ENVIOS,
   equipe: { titulo: "Equipe", grupo: "Equipe", tela: equipe() },
   "equipe-nao-ligada": {
     titulo: "Entrada ainda não ligada",

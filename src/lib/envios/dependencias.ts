@@ -1,12 +1,16 @@
 import "server-only";
 
+import { criarEnviadorDeEmail } from "@/lib/email/dependencias";
+import { EmailNaoConfigurado } from "@/lib/email/portas";
 import { env } from "@/lib/env";
+import { criarAvisoDoLoteComEmail } from "@/lib/envios/avisar-equipe";
 import {
   DependenciasNaoConfiguradas,
   type ArmazenamentoDeEnvios,
   type AvisoDoLote,
   type ChecagemDeAcessoDoEnvio,
   type DependenciasDoEnvio,
+  type HistoricoDeEnvios,
   type LimitadorDeTaxa,
   type RepositorioDeArquivosEnviados,
 } from "@/lib/envios/portas";
@@ -36,8 +40,28 @@ export function criarLimitadorDeTaxa(): LimitadorDeTaxa {
   throw new DependenciasNaoConfiguradas();
 }
 
-/** Card #21: o e-mail único do lote para a equipe. */
+/**
+ * Card #21: o e-mail único do lote para a equipe. Lança enquanto o enviador de
+ * e-mail (card #9) não existe: as rotas respondem 503, e nenhum aviso é dado
+ * como enviado sem ter saído.
+ */
 export function criarAvisoDoLote(): AvisoDoLote {
+  try {
+    return criarAvisoDoLoteComEmail({
+      enviador: criarEnviadorDeEmail(),
+      caixaSetor: env.EMAIL_CAIXA_SETOR,
+    });
+  } catch (erro) {
+    // O módulo de e-mail não conhece o de envios: a tradução é feita aqui.
+    if (erro instanceof EmailNaoConfigurado) {
+      throw new DependenciasNaoConfiguradas();
+    }
+    throw erro;
+  }
+}
+
+/** Card #5: lê os arquivos enviados, para a lista da tela do associado no admin. */
+export function criarHistoricoDeEnvios(): HistoricoDeEnvios {
   throw new DependenciasNaoConfiguradas();
 }
 

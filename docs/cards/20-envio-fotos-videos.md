@@ -38,7 +38,7 @@ Defesas:
 
 ## Bloqueios por critério de aceite
 
-Os cards #3, #4, #5 e #10 não existem, e o aviso à equipe vem do #21. O envio usa **portas** (`src/lib/envios/portas.ts`) e as fábricas de `dependencias.ts` lançam `DependenciasNaoConfiguradas`: as três rotas respondem **503** até serem ligadas. A variável `ENVIO_SEGREDO` (mínimo 32 caracteres) também precisa estar preenchida.
+Os cards #3, #4, #5, #9 e #10 não existem; o aviso à equipe do #21 está escrito, mas só sai quando o #9 (e-mail) existir. O envio usa **portas** (`src/lib/envios/portas.ts`) e as fábricas de `dependencias.ts` lançam `DependenciasNaoConfiguradas`: as três rotas respondem **503** até serem ligadas. A variável `ENVIO_SEGREDO` (mínimo 32 caracteres) também precisa estar preenchida.
 
 | Critério                                      | Estado                                                          |
 | --------------------------------------------- | --------------------------------------------------------------- |
@@ -47,7 +47,7 @@ Os cards #3, #4, #5 e #10 não existem, e o aviso à equipe vem do #21. O envio 
 | Nunca sobrescrever (renomeia)                 | Pedido com `rename` feito; falta conferir no Graph real         |
 | Só a loja do próprio associado                | Lógica feita; falta a sessão e a permissão (#10/#12)            |
 | Registro de cada arquivo                      | Porta feita; falta o armazenamento (#5)                         |
-| Aviso único à equipe                          | Porta feita; falta o e-mail (#21 e #9)                          |
+| Aviso único à equipe                          | Feito no #21 (lança se o e-mail falha); falta o e-mail (#9)     |
 | Limite de taxa                                | Porta feita; falta o armazenamento compartilhado (junto do #10) |
 | Teste de CORS no Graph                        | Pendente: veja o roteiro abaixo                                 |
 

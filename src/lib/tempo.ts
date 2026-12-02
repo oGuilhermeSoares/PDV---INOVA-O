@@ -10,3 +10,18 @@ export function formatarContagem(segundos: number): string {
   const resto = total % 60;
   return `${minutos}:${String(resto).padStart(2, "0")}`;
 }
+
+const DATA_E_HORA = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "America/Sao_Paulo",
+});
+
+/** "dd/mm/aaaa HH:mm" no horário de Brasília, onde a equipe trabalha. */
+export function formatarDataEHora(data: Date): string {
+  return DATA_E_HORA.format(data).replace(", ", " ");
+}

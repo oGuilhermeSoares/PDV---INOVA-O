@@ -41,6 +41,9 @@ export const envSchema = z.object({
 
   // Caixa do setor que envia os e-mails (card #9)
   EMAIL_REMETENTE: opcional(z.email("precisa ser um e-mail")),
+
+  // Caixa do setor que recebe os avisos de envio de fotos e vídeos (card #21)
+  EMAIL_CAIXA_SETOR: opcional(z.email("precisa ser um e-mail")),
 });
 
 export type Env = z.infer<typeof envSchema>;
