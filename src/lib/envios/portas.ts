@@ -181,7 +181,7 @@ export type LimitadorDeTaxa = {
   ): Promise<RespostaDoLimite>;
 };
 
-/** A forma que o `DadosAvisoEnvio` do card #21 espera. */
+/** O que o aviso para a equipe (card #21) diz sobre o lote. */
 export type DadosDoAviso = {
   loja: string;
   secao: string;
@@ -193,6 +193,35 @@ export type DadosDoAviso = {
 /** O e-mail único do lote para a equipe (card #21). */
 export type AvisoDoLote = {
   avisar(dados: DadosDoAviso): Promise<void>;
+};
+
+/** Um arquivo já enviado, como a tela do associado no admin o lê (card #21). */
+export type ArquivoRecente = {
+  envioId: string;
+  lojaId: string;
+  secao: SecaoDeEnvio;
+  nome: string;
+  tamanhoBytes: number;
+  enviadoEm: Date;
+  /** A equipe já foi avisada deste arquivo. */
+  avisado: boolean;
+  /**
+   * O lote a que o arquivo pertence, quando o #5/#22 o gravarem. Presente, a
+   * lista agrupa por ele; ausente, agrupa por loja, seção e janela de tempo.
+   */
+  loteId?: string;
+};
+
+/**
+ * Só leitura. Contrato para o card #5 (banco): os arquivos do associado, do
+ * mais recente para o mais antigo, no máximo `limite`. Ainda não há `loteId`:
+ * quem agrupa em "envios" é `agruparEnvios`, por loja, seção e proximidade.
+ */
+export type HistoricoDeEnvios = {
+  listarRecentes(
+    associadoId: string,
+    limite: number,
+  ): Promise<ArquivoRecente[]>;
 };
 
 export type DependenciasDoEnvio = {
