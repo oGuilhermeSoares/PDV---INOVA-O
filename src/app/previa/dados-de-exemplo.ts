@@ -1,3 +1,8 @@
+import type {
+  AssociadoCadastrado,
+  LojaCadastrada,
+  ResumoDoAssociado,
+} from "@/lib/cadastro/portas";
 import { motivoDaRecusa, type ArquivoNaFila } from "@/lib/envio";
 import { prepararSecoes } from "@/lib/area-do-associado/preparar-pastas";
 import { montarSecoes, type ArquivoDaLoja, type PastaDaLoja } from "@/lib/loja";
@@ -133,6 +138,108 @@ export function secoesDaFarmaciaGeral() {
   ]);
 }
 
+// O cadastro de associados (card #7): CNPJs válidos de exemplo. Os dois
+// primeiros são as lojas do mesmo associado, como no caso documentado.
+const CNPJ_JUMAUTI = "11222333000181";
+const CNPJ_FARMACIA_GERAL = "11444777000161";
+const CNPJ_OUTRA_LOJA = "45997418000153";
+
+function lojaDeExemplo(
+  associadoId: string,
+  id: string,
+  cnpj: string,
+  razaoSocial: string,
+  nomeFantasia: string | null,
+  cidade: string | null,
+): LojaCadastrada {
+  return { id, associadoId, cnpj, razaoSocial, nomeFantasia, cidade };
+}
+
+const BASE_DO_ASSOCIADO = {
+  ultimoAcessoEm: null,
+  criadoEm: new Date("2026-11-20T12:00:00-03:00"),
+  desativadoEm: null,
+} as const;
+
+/** Dois CNPJs, duas lojas, um associado: Drogaria Jumauti e Farmácia Geral. */
+export const ASSOCIADO_JUMAUTI: AssociadoCadastrado = {
+  ...BASE_DO_ASSOCIADO,
+  id: "rede-jumauti",
+  nome: "Rede Jumauti",
+  emails: ["dono@jumauti.com.br", "financeiro@jumauti.com.br"],
+  ativo: true,
+  pastaLigada: true,
+  lojas: [
+    lojaDeExemplo(
+      "rede-jumauti",
+      "loja-jumauti",
+      CNPJ_JUMAUTI,
+      "Drogaria Jumauti Ltda",
+      "Drogaria Jumauti",
+      "Caxias do Sul",
+    ),
+    lojaDeExemplo(
+      "rede-jumauti",
+      "loja-farmacia-geral",
+      CNPJ_FARMACIA_GERAL,
+      "Farmácia Geral Ltda",
+      "Farmácia Geral",
+      "Caxias do Sul",
+    ),
+  ],
+};
+
+export const ASSOCIADO_DESATIVADO: AssociadoCadastrado = {
+  ...ASSOCIADO_JUMAUTI,
+  ativo: false,
+  desativadoEm: new Date("2026-11-30T10:00:00-03:00"),
+};
+
+function resumir({ lojas, ...resto }: AssociadoCadastrado): ResumoDoAssociado {
+  return { ...resto, lojas: lojas.length };
+}
+
+/** A lista: completo, sem pasta, sem e-mail e desativado. */
+export const ASSOCIADOS_DE_EXEMPLO: ResumoDoAssociado[] = [
+  {
+    ...resumir(ASSOCIADO_JUMAUTI),
+    ultimoAcessoEm: new Date("2026-11-30T15:30:00-03:00"),
+  },
+  {
+    ...resumir({
+      ...BASE_DO_ASSOCIADO,
+      id: "drogarias-sao-joao",
+      nome: "Drogarias São João",
+      emails: ["contato@saojoao.com.br"],
+      ativo: true,
+      pastaLigada: false,
+      lojas: [
+        lojaDeExemplo(
+          "drogarias-sao-joao",
+          "loja-sao-joao",
+          CNPJ_OUTRA_LOJA,
+          "São João Comércio de Medicamentos Ltda",
+          "Drogaria São João",
+          "Bento Gonçalves",
+        ),
+      ],
+    }),
+  },
+  {
+    ...resumir(ASSOCIADO_JUMAUTI),
+    id: "farmacia-vida",
+    nome: "Farmácia Vida",
+    emails: [],
+    lojas: 1,
+    pastaLigada: true,
+  },
+  {
+    ...resumir(ASSOCIADO_DESATIVADO),
+    id: "drogaria-popular",
+    nome: "Drogaria Popular",
+    lojas: 1,
+  },
+];
 /**
  * Card #11: a Jumalti com uma pasta extra ("Promoção de Outubro") e arquivos
  * soltos na raiz, que vão para Relatórios.

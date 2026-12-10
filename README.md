@@ -45,7 +45,11 @@ A tela é alimentada pelo card [#11](https://github.com/oGuilhermeSoares/PDV---I
 
 O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`). Nela o associado escolhe a loja e se o material é de antes ou de depois, escolhe os arquivos e acompanha uma barra por arquivo. Por enquanto, o envio é simulado; o envio de verdade para o SharePoint é a segunda parte do card [#20](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/20).
 
-Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
+A equipe cadastra associados e lojas em `/admin/associados` (`src/components/associados`, regras em `src/lib/cadastro`): a lista com busca, o cadastro novo e a página de cada associado, que pode ter várias lojas, cada uma com o seu CNPJ. Associado desativado não recebe código de login (`destinatariosDoCodigo`). Por enquanto, as ações respondem "o cadastro ainda não está disponível" até os cards [#5](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/5) e [#6](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/6). Veja [docs/cards/7-cadastro-associados-lojas.md](docs/cards/7-cadastro-associados-lojas.md).
+
+A equipe cadastra muitos associados de uma vez em `/admin/importar` (`src/components/importacao`): envia uma planilha `.xlsx` ou `.csv`, confere a prévia (linhas válidas, CNPJs inválidos, duplicados e pastas não encontradas) e só então grava. O [modelo da planilha](public/modelo-importacao-associados.csv) é baixado na própria tela. A lógica fica em `src/lib/importacao`, e a gravação e a lista de pastas dependem dos cards #4, #5, #6, #7, #8 e #10 (detalhes em [docs/cards/15-importar-associados-planilha.md](docs/cards/15-importar-associados-planilha.md)); até lá, a tela responde "ainda não disponível".
+
+Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados e a importação em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
 
