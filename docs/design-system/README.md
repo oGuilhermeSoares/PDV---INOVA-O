@@ -151,6 +151,7 @@ Cada guia diz quando usar o componente e o que passar a ele.
 - **Página do associado:** [PreviaDaLoja](componentes/PreviaDaLoja.md) e as [seções da página](componentes/SecoesDaPagina.md): "O que você encontra", "Como funciona", as perguntas frequentes, a chamada final, o rodapé, as miniaturas e a decoração.
 - **Tela da loja:** [TelaDaLoja](componentes/TelaDaLoja.md), com a barra, o seletor de loja, as seções, a linha de arquivo, a grade de fotos e o visualizador.
 - **Envio de fotos e vídeos:** [TelaDeEnvio](componentes/TelaDeEnvio.md), com os dois passos, a linha de cada arquivo, a barra de progresso, o cartão de sucesso e a confirmação de saída no meio do envio.
+- **Aviso automático:** [InterruptorDoAviso](componentes/InterruptorDoAviso.md), o interruptor por associado no admin.
 
 ## De onde veio
 

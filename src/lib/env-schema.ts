@@ -9,6 +9,20 @@ function opcional<T extends z.ZodType>(schema: T) {
   );
 }
 
+// Inteiro em notação decimal simples: recusa "1e3", "0x3C", "+60" e "60.0".
+function inteiroDecimal(
+  minimo: number,
+  maximo: number,
+  mensagemDeFaixa: string,
+) {
+  return z
+    .string()
+    .trim()
+    .regex(/^\d+$/, "precisa ser um número inteiro")
+    .transform(Number)
+    .pipe(z.number().min(minimo, mensagemDeFaixa).max(maximo, mensagemDeFaixa));
+}
+
 // Módulo puro, sem efeito colateral: testes e scripts importam o schema sem
 // validar o ambiente do processo atual. A validação de verdade fica em env.ts.
 //
@@ -36,6 +50,27 @@ export const envSchema = z.object({
 
   // Caixa do setor que envia os e-mails (card #9)
   EMAIL_REMETENTE: opcional(z.email("precisa ser um e-mail")),
+
+  CRON_SECRET: opcional(
+    z
+      .string()
+      .trim()
+      .min(32, "precisa ter pelo menos 32 caracteres")
+      .regex(/^\S+$/, "não pode ter espaços"),
+  ),
+
+  // Aviso automático de arquivo novo (card #18)
+  AVISO_AUTOMATICO_DESTINO: opcional(
+    z.enum(["associado", "equipe", "desligado"], {
+      error: "precisa ser associado, equipe ou desligado",
+    }),
+  ),
+  AVISO_AUTOMATICO_SILENCIO_MINUTOS: opcional(
+    inteiroDecimal(5, 1440, "precisa ser de 5 a 1440 minutos"),
+  ),
+  AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS: opcional(
+    inteiroDecimal(60, 2880, "precisa ser de 60 a 2880 minutos"),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

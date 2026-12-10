@@ -43,6 +43,8 @@ O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`)
 
 Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
+Quando a equipe sobe arquivo novo na pasta da loja, o portal junta tudo num aviso único e o manda depois de um tempo sem novidade (card [#18](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/18), primeira parte). Um cron de 15 em 15 minutos (`/api/cron/verificar-novidades`, protegido por `CRON_SECRET`) lê o que mudou no SharePoint, e a equipe liga ou desliga o aviso por associado (`src/lib/aviso-automatico`, `src/components/aviso-automatico`, ainda sem ligar à página). Por enquanto o aviso vai para a equipe, não para o associado. Falta o Graph (#4), as listas (#5/#22), o login (#6) e o e-mail (#9/#21). Detalhes em [docs/cards/18-aviso-automatico.md](docs/cards/18-aviso-automatico.md).
+
 ## Como trabalhar neste repositório
 
 1. Pegue um card em **Pronto para começar** no quadro e mova-o para **Em andamento**.
