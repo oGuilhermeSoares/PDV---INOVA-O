@@ -39,11 +39,19 @@ A entrada do associado (`/entrar`) é uma página de apresentação, no estilo d
 
 Depois de entrar, o associado vê a tela da loja (`src/components/loja`): os relatórios, o estudo de mercado e as fotos e vídeos de antes e depois. Ela é tela de trabalho e segue o design system do portal; o estilo do clinia fica só na entrada.
 
+Cada arquivo da tela abre por uma rota do portal (card [#12](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/12)): `/arquivos/[itemId]/ver`, `/baixar` e `/miniatura`. A rota confere a sessão e se o arquivo está numa pasta ligada ao associado (fora de "Interno"), e só então redireciona ao link do SharePoint ou repassa a miniatura. Arquivo de outro associado dá 404, igual a um que não existe, e o link do SharePoint nunca vai para a página. O setor usa as mesmas rotas. A lógica fica em `src/lib/acesso-a-arquivos`; as rotas respondem 503 até os cards #4, #5/#8 e #6/#10 ligarem as portas. Detalhes em [docs/cards/12-acesso-protegido-arquivos.md](docs/cards/12-acesso-protegido-arquivos.md).
+
+A tela é alimentada pelo card [#11](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/11): `/loja` leva à primeira loja do associado e `/loja/[lojaId]` mostra as seções lidas do SharePoint. O associado vem só da sessão, e uma loja que não é dele dá 404, igual a uma que não existe. Sem os cards #4, #5/#8 e #6/#10, a página diz que a área ainda não está disponível. A lógica fica em `src/lib/area-do-associado`; detalhes em [docs/cards/11-area-do-associado.md](docs/cards/11-area-do-associado.md).
+
 O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`). Nela o associado escolhe a loja e se o material é de antes ou de depois, escolhe os arquivos e acompanha uma barra por arquivo. Por enquanto, o envio é simulado; o envio de verdade para o SharePoint é a segunda parte do card [#20](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/20).
+
+A equipe cadastra associados e lojas em `/admin/associados` (`src/components/associados`, regras em `src/lib/cadastro`): a lista com busca, o cadastro novo e a página de cada associado, que pode ter várias lojas, cada uma com o seu CNPJ. Associado desativado não recebe código de login (`destinatariosDoCodigo`). Por enquanto, as ações respondem "o cadastro ainda não está disponível" até os cards [#5](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/5) e [#6](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/6). Veja [docs/cards/7-cadastro-associados-lojas.md](docs/cards/7-cadastro-associados-lojas.md).
+
+A equipe cadastra muitos associados de uma vez em `/admin/importar` (`src/components/importacao`): envia uma planilha `.xlsx` ou `.csv`, confere a prévia (linhas válidas, CNPJs inválidos, duplicados e pastas não encontradas) e só então grava. O [modelo da planilha](public/modelo-importacao-associados.csv) é baixado na própria tela. A lógica fica em `src/lib/importacao`, e a gravação e a lista de pastas dependem dos cards #4, #5, #6, #7, #8 e #10 (detalhes em [docs/cards/15-importar-associados-planilha.md](docs/cards/15-importar-associados-planilha.md)); até lá, a tela responde "ainda não disponível".
 
 O download em .zip (card [#17](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/17)) tem a parte do servidor pronta em `GET /arquivos/lojas/[lojaId]/zip`, com `?secao=` para baixar só uma seção. O zip é gerado em streaming, sem compressão, e a rota responde 413 acima de 500 MB, acima de 5.000 arquivos ou quando algum arquivo não informa o tamanho. A rota responde 503 até os cards #4 (SharePoint) e #10 (login) ligarem as dependências em `src/lib/arquivos/dependencias.ts`. Veja [docs/cards/17-baixar-tudo-zip.md](docs/cards/17-baixar-tudo-zip.md).
 
-Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
+Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados e a importação em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
 

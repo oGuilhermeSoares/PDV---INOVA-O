@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import clsx from "clsx";
 import { Download, FileText, Images } from "lucide-react";
 
 import { buttonStyles } from "@/components/ui/Button";
@@ -6,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AVISO_GRANDE_DEMAIS, cabeNoZip } from "@/lib/arquivos/limite-do-zip";
 import {
+  ehMidia,
   formatarData,
   ultimaAtualizacao,
   type SecaoDaLoja as Secao,
@@ -17,7 +19,9 @@ import { ItemDeArquivo } from "./ItemDeArquivo";
  * O cartão de uma seção da loja (Relatórios, Estudo de mercado, Fotos e
  * vídeos…), com a data da última atualização e a quantidade de itens. Nas
  * seções de documentos, a lista de arquivos; nas de fotos, a grade vem em
- * `children`. Vazia, diz o que vai aparecer ali.
+ * `children` (só com foto ou vídeo) e o que não é mídia, como um PDF solto na
+ * pasta de fotos, vai numa lista abaixo da grade. Vazia, diz o que vai
+ * aparecer ali.
  *
  * Com `zipHref` e ao menos um arquivo, o cabeçalho ganha "Baixar tudo", que
  * baixa a seção inteira num .zip. Sem `zipHref`, o botão não aparece. Se os
@@ -37,6 +41,8 @@ export function SecaoDaLoja({
   const quando = ultimaAtualizacao(secao.arquivos);
   const idDoTitulo = `secao-${secao.id}`;
   const cabe = cabeNoZip(secao.arquivos);
+  const midia = secao.arquivos.filter((a) => ehMidia(a.nome));
+  const outros = secao.arquivos.filter((a) => !ehMidia(a.nome));
 
   return (
     <section aria-labelledby={idDoTitulo}>
@@ -88,7 +94,21 @@ export function SecaoDaLoja({
             description={secao.vazia}
           />
         ) : secao.tipo === "fotos" ? (
-          <div className="p-4 sm:p-6">{children}</div>
+          <>
+            {midia.length > 0 && <div className="p-4 sm:p-6">{children}</div>}
+            {outros.length > 0 && (
+              <ul
+                className={clsx(
+                  "divide-y divide-gray-200 px-5 sm:px-6",
+                  midia.length > 0 && "border-t border-gray-200",
+                )}
+              >
+                {outros.map((arquivo) => (
+                  <ItemDeArquivo key={arquivo.id} arquivo={arquivo} />
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
           <ul className="divide-y divide-gray-200 px-5 sm:px-6">
             {secao.arquivos.map((arquivo) => (

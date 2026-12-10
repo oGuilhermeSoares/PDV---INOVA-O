@@ -17,6 +17,8 @@ const GRUPOS = [
   { grupo: "Loja", titulo: "Tela da loja" },
   { grupo: "Envio", titulo: "Envio de fotos e vídeos" },
   { grupo: "Equipe", titulo: "Entrada da equipe" },
+  { grupo: "Admin", titulo: "Cadastro de associados" },
+  { grupo: "Admin", titulo: "Importação de associados" },
 ] as const;
 
 export default function Previa() {
