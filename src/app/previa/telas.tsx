@@ -14,6 +14,9 @@ import {
   JUMALTI,
   LEVA_DE_EXEMPLO,
   filaDeExemplo,
+  secoesComHeicEMov,
+  secoesComPastaExtra,
+  secoesComPdfNasFotos,
   secoesDaFarmaciaGeral,
   secoesDaJumalti,
 } from "./dados-de-exemplo";
@@ -266,6 +269,39 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       momento: "antes",
       fila: filaDeExemplo(LEVA_DE_EXEMPLO, () => "enviado"),
     }),
+  },
+  "loja-pasta-extra": {
+    titulo: "Pasta extra e arquivos soltos",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-pasta-extra" }]}
+        secoes={secoesComPastaExtra()}
+      />
+    ),
+  },
+  "loja-foto-com-pdf": {
+    titulo: "PDF solto na pasta de fotos",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-foto-com-pdf" }]}
+        secoes={secoesComPdfNasFotos()}
+      />
+    ),
+  },
+  "loja-heic-mov": {
+    titulo: "Fotos HEIC e vídeo MOV",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-heic-mov" }]}
+        secoes={secoesComHeicEMov()}
+      />
+    ),
   },
   equipe: { titulo: "Equipe", grupo: "Equipe", tela: equipe() },
   "equipe-nao-ligada": {

@@ -439,7 +439,7 @@ Cada tarefa é um card no [quadro PDV - INOVAÇÃO](https://github.com/users/oGu
 | #8  | Admin: ligar a pasta do SharePoint    | A fazer             | Alta       | Médio   | —                  |
 | #9  | Envio de e-mails pela caixa do setor  | A fazer             | Alta       | Pequeno | —                  |
 | #10 | Login do associado: CNPJ + código     | A fazer             | Alta       | Grande  | —                  |
-| #11 | Área do associado                     | A fazer             | Alta       | Grande  | —                  |
+| #11 | Área do associado                     | Em andamento        | Alta       | Grande  | —                  |
 | #12 | Acesso protegido aos arquivos         | A fazer             | Alta       | Pequeno | —                  |
 | #13 | Publicar o portal                     | A fazer             | Alta       | Médio   | —                  |
 | #14 | Botão "avisar associado"              | A fazer             | Média      | Pequeno | —                  |
@@ -478,6 +478,7 @@ Os cards foram escritos antes do retorno da Camila. Ainda falta aplicar no quadr
 | 18/11/2026 | Hoje, só os relatórios (o PDF da assessoria e o estudo de mercado) vão por e-mail. As fotos e os vídeos chegam do associado pelo WhatsApp | Camila                                    |
 | 18/11/2026 | **O associado também envia fotos e vídeos pelo portal**                                                                                   | Camila                                    |
 | 18/11/2026 | Proposta: os envios vão direto do navegador para o SharePoint, com link liberado pelo portal                                              | Equipe técnica (a confirmar no card novo) |
+| 01/12/2026 | Card #11: ficam as seções de 18/11 (Relatórios, Estudo de mercado, Fotos e vídeos: antes e depois), no lugar do texto antigo do card ("Fotos antes, Fotos depois, Estudos, Documentos") | Rodrigo |
 
 ---
 

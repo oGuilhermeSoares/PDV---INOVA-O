@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/ArquivoIcon";
 import { buttonStyles } from "@/components/ui/Button";
 import { urlDoArquivo } from "@/lib/acesso-a-arquivos/urls";
-import { acaoDoArquivo, formatarData, type ArquivoDaLoja } from "@/lib/loja";
+import { formatarData, modoDeExibicao, type ArquivoDaLoja } from "@/lib/loja";
 
 /**
  * Uma linha de arquivo: o ícone do tipo, o nome inteiro (quebra a linha,
@@ -20,7 +20,11 @@ import { acaoDoArquivo, formatarData, type ArquivoDaLoja } from "@/lib/loja";
  */
 export function ItemDeArquivo({ arquivo }: { arquivo: ArquivoDaLoja }) {
   const tipo = tipoDoArquivo(arquivo.nome);
-  const acao = acaoDoArquivo(tipo);
+  // O mesmo critério da grade e do visualizador: HEIC e HEIF o navegador não
+  // abre, então são baixados; PDF, foto comum e vídeo abrem noutra aba.
+  const modo = modoDeExibicao(arquivo.nome);
+  const acao =
+    modo === "baixar" || modo === "foto-convertida" ? "baixar" : "abrir";
   const rotulo = acao === "abrir" ? "Abrir" : "Baixar";
 
   return (
@@ -46,6 +50,9 @@ export function ItemDeArquivo({ arquivo }: { arquivo: ArquivoDaLoja }) {
             : "#sem-arquivo"
         }
         download={acao === "baixar" && arquivo.url ? "" : undefined}
+        // O que abre vai noutra aba: o associado não perde a página da loja.
+        target={acao === "abrir" && arquivo.url ? "_blank" : undefined}
+        rel={acao === "abrir" && arquivo.url ? "noopener" : undefined}
         aria-label={`${rotulo} ${arquivo.nome}`}
         className={buttonStyles({
           variant: "secondary",
