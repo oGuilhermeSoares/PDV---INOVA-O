@@ -55,7 +55,7 @@ O download em .zip (card [#17](https://github.com/oGuilhermeSoares/PDV---INOVA-O
 
 A equipe pode desativar um associado que não renovou a mensalidade (card [#26](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/26)). A suspensão vale para todas as lojas dele e nada é apagado: reativar devolve o acesso. As rotas do #12 negam o associado suspenso antes de chamar o SharePoint (navegação vai para `/conta-desativada`; `img` e `fetch` recebem 403), e o admin nunca é bloqueado (`src/lib/situacao-do-associado`). Falta o banco (#5), a ação no cadastro (#7) e o aviso por e-mail no login (#10). Detalhes em [docs/cards/26-desabilitar-loja.md](docs/cards/26-desabilitar-loja.md).
 
-Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados e a importação e o registro de acessos em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
+Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados, a importação e o registro de acessos em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
 
