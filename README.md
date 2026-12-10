@@ -53,6 +53,8 @@ O portal registra quando o associado entra e que arquivo abre ou baixa (card [#1
 
 O download em .zip (card [#17](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/17)) tem a parte do servidor pronta em `GET /arquivos/lojas/[lojaId]/zip`, com `?secao=` para baixar só uma seção. O zip é gerado em streaming, sem compressão, e a rota responde 413 acima de 500 MB, acima de 5.000 arquivos ou quando algum arquivo não informa o tamanho. A rota responde 503 até os cards #4 (SharePoint) e #10 (login) ligarem as dependências em `src/lib/arquivos/dependencias.ts`. Veja [docs/cards/17-baixar-tudo-zip.md](docs/cards/17-baixar-tudo-zip.md).
 
+A equipe pode desativar um associado que não renovou a mensalidade (card [#26](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/26)). A suspensão vale para todas as lojas dele e nada é apagado: reativar devolve o acesso. As rotas do #12 negam o associado suspenso antes de chamar o SharePoint (navegação vai para `/conta-desativada`; `img` e `fetch` recebem 403), e o admin nunca é bloqueado (`src/lib/situacao-do-associado`). Falta o banco (#5), a ação no cadastro (#7) e o aviso por e-mail no login (#10). Detalhes em [docs/cards/26-desabilitar-loja.md](docs/cards/26-desabilitar-loja.md).
+
 Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados, a importação e o registro de acessos em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório

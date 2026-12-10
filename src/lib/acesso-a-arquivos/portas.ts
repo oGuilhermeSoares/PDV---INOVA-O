@@ -4,13 +4,10 @@
 // fábricas de `dependencias.ts` lançam `DependenciasNaoConfiguradas`, e as
 // rotas respondem 503.
 
-/** Faltam os cards que ligam o acesso ao resto do portal: a rota responde 503. */
-export class DependenciasNaoConfiguradas extends Error {
-  constructor() {
-    super("Acesso aos arquivos não configurado (#4, #5, #6 e #10).");
-    this.name = "DependenciasNaoConfiguradas";
-  }
-}
+import type { SituacaoDoAssociado } from "@/lib/situacao-do-associado/portas";
+
+// Reexportada do módulo neutro, para não quebrar quem importa daqui.
+export { DependenciasNaoConfiguradas } from "@/lib/dependencias-nao-configuradas";
 
 /** Quem pede o arquivo. O admin é o setor de PDV. */
 export type Sessao =
@@ -87,6 +84,8 @@ export type ArmazenamentoDeLeitura = {
 
 export type DependenciasDeAcesso = {
   sessao: LeitorDeSessao;
+  /** Card #26: o associado suspenso não vê, baixa nem recebe miniatura. */
+  situacao: SituacaoDoAssociado;
   vinculo: VinculoDePastas;
   armazenamento: ArmazenamentoDeLeitura;
   /** `SHAREPOINT_DRIVE_ID`: o único drive de onde o portal serve arquivos. */

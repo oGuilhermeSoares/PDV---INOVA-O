@@ -22,6 +22,7 @@ import type {
   GravadorDeAcessos,
 } from "@/lib/registro-de-acessos/portas";
 import { registrarArquivoAberto } from "@/lib/registro-de-acessos/registrar";
+import { CAMINHO_DA_CONTA_DESATIVADA } from "@/lib/situacao-do-associado/exigir-ativo";
 
 // A lógica das rotas GET /arquivos/[itemId]/{ver,baixar,miniatura}, separada
 // dos `route.ts` para os testes injetarem as dependências sem carregar o Graph.
@@ -62,6 +63,18 @@ function resposta(
  * cabeçalhos): quem pede não descobre que o item existe.
  */
 const naoEncontrado = () => resposta({ erro: "Arquivo não encontrado." }, 404);
+/** Card #26: o associado suspenso. Fora de uma navegação (img, fetch), 403. */
+const contaDesativada = () =>
+  resposta({ erro: "Acesso suspenso. Fale com a equipe de PDV." }, 403);
+/**
+ * Card #26: a situação do associado não pôde ser lida. Nega (falha fechada),
+ * sem detalhe, e a resposta nunca fica em cache.
+ */
+const erroNaSituacao = () =>
+  resposta(
+    { erro: "Não foi possível acessar o arquivo agora. Tente de novo." },
+    503,
+  );
 const semSessao = () =>
   resposta({ erro: "Entre no portal para continuar." }, 401);
 const falhaDoGraph = () =>
@@ -211,6 +224,12 @@ export function criarRotasDeArquivo(
               ...(acesso.itemId ? { itemId: acesso.itemId } : {}),
               ...(acesso.sessao ? { sessao: acesso.sessao } : {}),
             });
+            if (acesso.motivo === "associado-desativado") {
+              return ehNavegacao(request)
+                ? redirecionar(CAMINHO_DA_CONTA_DESATIVADA)
+                : contaDesativada();
+            }
+            if (acesso.motivo === "erro-na-situacao") return erroNaSituacao();
             return naoEncontrado();
           case "permitido":
             return await autorizado(deps, request, acesso);
@@ -283,7 +302,9 @@ export function criarRotasDeArquivo(
             headers: {
               "Content-Type": lida.contentType,
               "Content-Length": String(lida.bytes.byteLength),
-              "Cache-Control": "private, max-age=600",
+              // Revalida a cada uso: o servidor nega o suspenso na hora, e o
+              // navegador não segura a miniatura de quem foi suspenso.
+              "Cache-Control": "private, no-cache",
               Vary: "Cookie",
               "Content-Disposition": "inline",
               "Content-Security-Policy": "default-src 'none'; sandbox",

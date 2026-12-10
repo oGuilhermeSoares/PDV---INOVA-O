@@ -470,7 +470,7 @@ describe("miniatura", () => {
     );
     expect(r.status).toBe(200);
     expect(r.headers.get("content-type")).toBe("image/jpeg");
-    expect(r.headers.get("cache-control")).toBe("private, max-age=600");
+    expect(r.headers.get("cache-control")).toBe("private, no-cache");
     expect(r.headers.get("vary")).toBe("Cookie");
     expect(r.headers.get("content-disposition")).toBe("inline");
     expect(r.headers.get("content-security-policy")).toBe(

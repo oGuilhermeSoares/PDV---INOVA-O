@@ -23,6 +23,7 @@ import {
   zipDaPrevia,
 } from "./dados-de-exemplo";
 import { TELAS_DE_ACESSOS } from "./telas-de-acessos";
+import { TELAS_DE_CONTA_DESATIVADA } from "./telas-de-conta-desativada";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
 import { TELAS_DO_ADMIN } from "./telas-do-admin";
 import {
@@ -394,6 +395,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
     tela: importacao("concluir"),
   },
   ...TELAS_DE_ACESSOS,
+  ...TELAS_DE_CONTA_DESATIVADA,
 };
 
 /** O item da prévia, ou nada. Ignora chaves herdadas, como "constructor". */
