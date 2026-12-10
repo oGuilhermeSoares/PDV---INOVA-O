@@ -8,18 +8,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 
 import { garantirPrevia } from "./garantir-previa";
+import { GRUPOS } from "./grupos-da-previa";
 import { TELAS } from "./telas";
 
 export const metadata: Metadata = { title: "Prévia" };
-
-const GRUPOS = [
-  { grupo: "Associado", titulo: "Entrada do associado" },
-  { grupo: "Loja", titulo: "Tela da loja" },
-  { grupo: "Envio", titulo: "Envio de fotos e vídeos" },
-  { grupo: "Equipe", titulo: "Entrada da equipe" },
-  { grupo: "Admin", titulo: "Cadastro de associados" },
-  { grupo: "Admin", titulo: "Importação de associados" },
-] as const;
 
 export default function Previa() {
   garantirPrevia();
