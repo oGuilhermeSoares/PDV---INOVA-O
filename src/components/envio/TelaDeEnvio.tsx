@@ -4,6 +4,7 @@ import { VoltarLink } from "@/components/ui/VoltarLink";
 import type { EnviarArquivo, EstadoInicialDoEnvio } from "@/lib/envio";
 
 import { FormularioDeEnvio } from "./FormularioDeEnvio";
+import type { FecharLote } from "./rodada";
 
 /**
  * A tela em que o associado envia fotos e vídeos para a pasta da loja. É tela
@@ -11,17 +12,20 @@ import { FormularioDeEnvio } from "./FormularioDeEnvio";
  *
  * Recebe a função que envia (`enviar`), então só pode ser montada a partir de
  * um componente cliente, como o `EnvioDaPrevia`. `lojas` tem o mesmo formato
- * do seletor de loja: o `href` da loja de origem é o "Sua loja".
+ * do seletor de loja: o `href` da loja de origem é o "Sua loja". `fechar`,
+ * opcional, fecha o lote no portal no fim de cada rodada de envio.
  */
 export function TelaDeEnvio({
   lojas,
   lojaId,
   enviar,
+  fechar,
   estadoInicial,
 }: {
   lojas: OpcaoDeLoja[];
   lojaId: string;
   enviar: EnviarArquivo;
+  fechar?: FecharLote;
   estadoInicial?: EstadoInicialDoEnvio & { arquivos?: Map<string, File> };
 }) {
   const origem = lojas.find(({ id }) => id === lojaId) ?? lojas[0];
@@ -51,6 +55,7 @@ export function TelaDeEnvio({
             lojas={lojas}
             lojaId={origem.id}
             enviar={enviar}
+            fechar={fechar}
             estadoInicial={estadoInicial}
           />
         </div>

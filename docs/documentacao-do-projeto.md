@@ -167,7 +167,7 @@ Cada arquivo abre, baixa ou mostra a miniatura por uma rota do portal (`/arquivo
 4. Os arquivos entram na pasta da loja no SharePoint. Se já existir um arquivo com o mesmo nome, o novo é renomeado e nada é sobrescrito.
 5. A equipe recebe um aviso único para o envio inteiro, por exemplo: "Drogaria Jumalti enviou 12 fotos e 1 vídeo".
 
-A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade para o SharePoint é a segunda parte do card #20.
+A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade, direto do navegador para o SharePoint, está escrito e testado com dublês; falta ligar o Graph, o login e o banco (cards #3, #4, #5 e #10, e o aviso à equipe do #21). Veja [docs/cards/20-envio-fotos-videos.md](cards/20-envio-fotos-videos.md).
 
 ### 6.4 A equipe publica um relatório e avisa o associado
 
@@ -333,6 +333,9 @@ sequenceDiagram
 - O link de envio grava **um arquivo só**, no nome e na pasta que o portal definiu, e expira.
 - O portal aceita só os tipos combinados: fotos JPG, PNG e HEIC, e vídeos MP4 e MOV. O tamanho máximo ainda vai ser definido (veja a [pergunta 5](#16-perguntas-em-aberto)).
 - Arquivos com o mesmo nome **nunca são sobrescritos**. O novo é renomeado.
+- O nome é limpo no servidor (sem caracteres que o SharePoint recusa, sem nomes reservados), e a extensão, o tipo declarado e os primeiros bytes do arquivo precisam combinar. Um arquivo que não confere é recusado; só é apagado se foi o próprio portal que o criou. Arquivo da equipe nunca é apagado.
+- O servidor decide a pasta: o navegador nunca manda caminho nem id de item. O token do envio é assinado (HMAC) e vale até 12 horas (ou menos, se a sessão de envio do Graph vencer antes) para um arquivo só.
+- Cada pedido de envio confere a origem (defesa contra CSRF), tem corpo de até 16 KB, e há limite de 200 envios por hora por associado.
 
 **Permissões no Microsoft 365**
 

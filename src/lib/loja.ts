@@ -103,7 +103,7 @@ export function formatoDeIdDeSecaoValido(id: string): boolean {
 }
 
 /** Sem maiúsculas, acentos nem espaços nas pontas: "Fotos Depois" = "fotos depois". */
-function chave(nome: string): string {
+export function chave(nome: string): string {
   return nome
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")

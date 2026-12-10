@@ -25,10 +25,13 @@ export function LinhaDoArquivo({
   arquivo,
   fase,
   aoTirar,
+  motivoDaFalha,
 }: {
   arquivo: ArquivoNaFila;
   fase: FaseDoEnvio;
   aoTirar: (id: string) => void;
+  /** A frase do erro do envio; sem ela, a mensagem padrão. */
+  motivoDaFalha?: string;
 }) {
   const tipo = tipoDoArquivo(arquivo.nome);
   const podeTirar =
@@ -49,7 +52,7 @@ export function LinhaDoArquivo({
         <p className="text-apoio text-gray-600">
           {ROTULO_DO_TIPO[tipo]} · {formatarTamanho(arquivo.tamanho)}
         </p>
-        <Situacao arquivo={arquivo} fase={fase} />
+        <Situacao arquivo={arquivo} fase={fase} motivoDaFalha={motivoDaFalha} />
       </div>
       {podeTirar && (
         <Button
@@ -94,15 +97,17 @@ function Miniatura({ url, tipo }: { url?: string; tipo: TipoDeArquivo }) {
 function Situacao({
   arquivo,
   fase,
+  motivoDaFalha,
 }: {
   arquivo: ArquivoNaFila;
   fase: FaseDoEnvio;
+  motivoDaFalha?: string;
 }) {
   switch (arquivo.situacao) {
     case "recusado":
       return <Problema>{MOTIVOS[arquivo.motivo]}</Problema>;
     case "falhou":
-      return <Problema>{MENSAGEM_DE_FALHA}</Problema>;
+      return <Problema>{motivoDaFalha ?? MENSAGEM_DE_FALHA}</Problema>;
     case "enviado":
       return (
         <p className="text-apoio text-status-resolvido mt-1 flex items-center gap-1.5 font-semibold">
