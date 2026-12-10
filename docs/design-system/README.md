@@ -151,6 +151,7 @@ Cada guia diz quando usar o componente e o que passar a ele.
 - **Página do associado:** [PreviaDaLoja](componentes/PreviaDaLoja.md) e as [seções da página](componentes/SecoesDaPagina.md): "O que você encontra", "Como funciona", as perguntas frequentes, a chamada final, o rodapé, as miniaturas e a decoração.
 - **Tela da loja:** [TelaDaLoja](componentes/TelaDaLoja.md), com a barra, o seletor de loja, as seções, a linha de arquivo, a grade de fotos e o visualizador.
 - **Cadastro de associados:** [CadastroDeAssociados](componentes/CadastroDeAssociados.md), com a lista (tabela e cartões), a busca, os formulários de associado e de loja, o campo do CNPJ e a desativação.
+- **Registro de acessos:** [HistoricoDeAcessos e UltimoAcesso](componentes/HistoricoDeAcessos.md), o histórico e a coluna "Último acesso" do admin.
 - **Envio de fotos e vídeos:** [TelaDeEnvio](componentes/TelaDeEnvio.md), com os dois passos, a linha de cada arquivo, a barra de progresso, o cartão de sucesso e a confirmação de saída no meio do envio.
 - **Importação de associados (admin):** [ImportacaoDeAssociados](componentes/ImportacaoDeAssociados.md), com os três passos (enviar, revisar e concluir), a prévia por linha e o resumo do que foi gravado.
 

@@ -49,9 +49,11 @@ A equipe cadastra associados e lojas em `/admin/associados` (`src/components/ass
 
 A equipe cadastra muitos associados de uma vez em `/admin/importar` (`src/components/importacao`): envia uma planilha `.xlsx` ou `.csv`, confere a prévia (linhas válidas, CNPJs inválidos, duplicados e pastas não encontradas) e só então grava. O [modelo da planilha](public/modelo-importacao-associados.csv) é baixado na própria tela. A lógica fica em `src/lib/importacao`, e a gravação e a lista de pastas dependem dos cards #4, #5, #6, #7, #8 e #10 (detalhes em [docs/cards/15-importar-associados-planilha.md](docs/cards/15-importar-associados-planilha.md)); até lá, a tela responde "ainda não disponível".
 
+O portal registra quando o associado entra e que arquivo abre ou baixa (card [#16](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/16)): as rotas do #12 gravam o acesso permitido do associado, sem atrasar a entrega, e a equipe vê o último acesso na lista e o histórico na tela do associado (`src/lib/registro-de-acessos`, `src/components/acessos`, ainda sem ligar à página). Uma rota de cron (`/api/cron/limpar-acessos`, protegida por `CRON_SECRET`) apaga o que passou de 12 meses. Falta o banco (#5), o `registrarLogin` do #10 e o zip do #17. Detalhes em [docs/cards/16-registro-de-acessos.md](docs/cards/16-registro-de-acessos.md).
+
 O download em .zip (card [#17](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/17)) tem a parte do servidor pronta em `GET /arquivos/lojas/[lojaId]/zip`, com `?secao=` para baixar só uma seção. O zip é gerado em streaming, sem compressão, e a rota responde 413 acima de 500 MB, acima de 5.000 arquivos ou quando algum arquivo não informa o tamanho. A rota responde 503 até os cards #4 (SharePoint) e #10 (login) ligarem as dependências em `src/lib/arquivos/dependencias.ts`. Veja [docs/cards/17-baixar-tudo-zip.md](docs/cards/17-baixar-tudo-zip.md).
 
-Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados e a importação em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
+Para ver as telas de entrada, a tela da loja, a de envio, o cadastro de associados, a importação e o registro de acessos em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
 
