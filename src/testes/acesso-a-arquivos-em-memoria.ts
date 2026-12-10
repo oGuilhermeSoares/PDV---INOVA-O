@@ -10,6 +10,7 @@ import type {
   TamanhoDoGraph,
   VinculoDePastas,
 } from "@/lib/acesso-a-arquivos/portas";
+import { criarSituacaoEmMemoria } from "@/testes/situacao-do-associado-em-memoria";
 
 // Dublês em memória do acesso aos arquivos (card #12), só para os testes. As
 // versões de verdade vêm dos cards #4, #5, #6 e #10.
@@ -199,14 +200,20 @@ export function criarCenarioDeAcesso(extras: ItemDeTeste[] = []) {
   const armazenamento = criarArmazenamentoEmMemoria(itens, {
     "a-foto": { contentType: "image/jpeg", bytes: new Uint8Array([1, 2, 3]) },
   });
+  // O cadastro conhecido: quem não está nele é negado (falha fechada).
+  const situacao = criarSituacaoEmMemoria(
+    [],
+    ["assoc-a", "assoc-b", "assoc-c", "multi", "ninguem"],
+  );
   const deps: DependenciasDeAcesso = {
     sessao,
+    situacao,
     vinculo,
     armazenamento,
     driveId: DRIVE,
     pastaLojasId: PASTA_LOJAS,
   };
-  return { deps, sessao, vinculo, armazenamento };
+  return { deps, sessao, situacao, vinculo, armazenamento };
 }
 
 /** Um GET com a sessão pedida (`undefined`: sem sessão). */

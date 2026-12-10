@@ -7,6 +7,7 @@ import {
   type LeitorDeSessao,
   type VinculoDePastas,
 } from "@/lib/acesso-a-arquivos/portas";
+import { criarSituacaoDoAssociado } from "@/lib/situacao-do-associado/dependencias";
 
 // Onde o acesso aos arquivos se liga ao resto do portal. Hoje as fábricas
 // lançam erro, e as rotas respondem 503. As versões em memória ficam em
@@ -45,6 +46,7 @@ export async function obterDependencias(): Promise<DependenciasDeAcesso> {
 
   return {
     sessao: criarLeitorDeSessao(),
+    situacao: criarSituacaoDoAssociado(),
     vinculo: criarVinculoDePastas(),
     armazenamento: criarArmazenamentoDeLeitura(),
     driveId,

@@ -337,6 +337,8 @@ O banco guarda **cadastros e registros, nunca arquivos**.
 
 O registro de acessos (card #16) guarda o login (CNPJ usado) e cada arquivo aberto ou baixado, sem IP nem user-agent, e a equipe vê o último acesso e o histórico de cada associado. Os registros com mais de 12 meses (`REGISTRO_ACESSOS_MESES`) são apagados por uma rota de cron protegida por `CRON_SECRET`. O código já está escrito, com dublês; falta o banco (#5; sugestão de duas tabelas, `AcessoLogin` e `AcessoArquivo`), o login do associado (#10) e o zip (#17). Veja [docs/cards/16-registro-de-acessos.md](cards/16-registro-de-acessos.md).
 
+A situação do associado (card #26) é o `ativo` do cadastro: a equipe desativa o associado inteiro (todas as lojas e CNPJs) com motivo (`mensalidade` ou `outro`), e o histórico guarda quem, quando e por quê. Nada é apagado; reativar devolve tudo. O código já está escrito, com dublês; falta o banco (#5), a ação no cadastro (#7) e o aviso por e-mail no login (#10). Veja [docs/cards/26-desabilitar-loja.md](cards/26-desabilitar-loja.md).
+
 O banco começa local no desenvolvimento. Postgres ou MySQL é decidido junto com a hospedagem, e o código não usa recurso exclusivo de nenhum dos dois.
 
 ---

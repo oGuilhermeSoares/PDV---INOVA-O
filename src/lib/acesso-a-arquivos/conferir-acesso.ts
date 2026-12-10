@@ -1,6 +1,7 @@
 import "server-only";
 
 import { itemIdValido } from "@/lib/acesso-a-arquivos/item-id";
+import { exigirAssociadoAtivo } from "@/lib/situacao-do-associado/exigir-ativo";
 import type {
   AncestralDoItem,
   DependenciasDeAcesso,
@@ -25,6 +26,8 @@ export type MotivoDaNegacao =
   | "sem-pai"
   | "ancestrais-ausentes"
   | "erro-no-vinculo"
+  | "associado-desativado"
+  | "erro-na-situacao"
   | "interno"
   | "fora-das-pastas";
 
@@ -141,6 +144,16 @@ export async function conferirAcessoAoItem(
       typeof sessao.associadoId === "string" &&
       sessao.associadoId !== "");
   if (!sessaoValida) return negar("erro-na-sessao");
+
+  // Card #26: o associado suspenso (ou com a situação ilegível) é negado antes
+  // de qualquer chamada ao Graph. O admin nunca é bloqueado.
+  if (sessao.tipo === "associado") {
+    const situacao = await exigirAssociadoAtivo(
+      deps.situacao,
+      sessao.associadoId,
+    );
+    if (!situacao.ativo) return negar(situacao.motivo, sessao);
+  }
 
   const { driveId } = deps;
   const item = await deps.armazenamento.obterItem(driveId, itemId);

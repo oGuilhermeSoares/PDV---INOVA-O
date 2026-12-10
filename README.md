@@ -45,6 +45,8 @@ O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`)
 
 O portal registra quando o associado entra e que arquivo abre ou baixa (card [#16](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/16)): as rotas do #12 gravam o acesso permitido do associado, sem atrasar a entrega, e a equipe vê o último acesso na lista e o histórico na tela do associado (`src/lib/registro-de-acessos`, `src/components/acessos`, ainda sem ligar à página). Uma rota de cron (`/api/cron/limpar-acessos`, protegida por `CRON_SECRET`) apaga o que passou de 12 meses. Falta o banco (#5), o `registrarLogin` do #10 e o zip do #17. Detalhes em [docs/cards/16-registro-de-acessos.md](docs/cards/16-registro-de-acessos.md).
 
+A equipe pode desativar um associado que não renovou a mensalidade (card [#26](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/26)). A suspensão vale para todas as lojas dele e nada é apagado: reativar devolve o acesso. As rotas do #12 negam o associado suspenso antes de chamar o SharePoint (navegação vai para `/conta-desativada`; `img` e `fetch` recebem 403), e o admin nunca é bloqueado (`src/lib/situacao-do-associado`). Falta o banco (#5), a ação no cadastro (#7) e o aviso por e-mail no login (#10). Detalhes em [docs/cards/26-desabilitar-loja.md](docs/cards/26-desabilitar-loja.md).
+
 Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
