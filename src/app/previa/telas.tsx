@@ -19,6 +19,10 @@ import {
 } from "./dados-de-exemplo";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
 import { TELAS_DO_ADMIN } from "./telas-do-admin";
+import {
+  ImportacaoDaPrevia,
+  type MomentoDaImportacao,
+} from "./ImportacaoDaPrevia";
 
 const EMAIL = "jo***@gmail.com";
 
@@ -82,6 +86,10 @@ function equipe(estadoInicial?: RespostaDaEntrada) {
       <EntradaDaEquipe estadoInicial={estadoInicial} />
     </TelaDaEquipe>
   );
+}
+
+function importacao(momento: MomentoDaImportacao) {
+  return <ImportacaoDaPrevia momento={momento} />;
 }
 
 /** Cada tela de entrada em cada estado, desenhada inteira. */
@@ -280,6 +288,41 @@ export const TELAS: Record<string, ItemDaPrevia> = {
     }),
   },
   ...TELAS_DO_ADMIN,
+  "importar-enviar": {
+    titulo: "Importar associados, enviar a planilha",
+    grupo: "Admin",
+    tela: importacao("enviar"),
+  },
+  "importar-recusada": {
+    titulo: "Planilha recusada, faltam colunas",
+    grupo: "Admin",
+    tela: importacao("recusada"),
+  },
+  "importar-previa": {
+    titulo: "Prévia com erros por linha",
+    grupo: "Admin",
+    tela: importacao("revisar"),
+  },
+  "importar-previa-sem-erros": {
+    titulo: "Prévia sem erros",
+    grupo: "Admin",
+    tela: importacao("revisar-sem-erros"),
+  },
+  "importar-previa-so-erros": {
+    titulo: "Prévia em que nada pode ser gravado",
+    grupo: "Admin",
+    tela: importacao("revisar-so-erros"),
+  },
+  "importar-mudou": {
+    titulo: "A planilha mudou desde a prévia",
+    grupo: "Admin",
+    tela: importacao("mudou"),
+  },
+  "importar-concluido": {
+    titulo: "Importação concluída",
+    grupo: "Admin",
+    tela: importacao("concluir"),
+  },
 };
 
 /** O item da prévia, ou nada. Ignora chaves herdadas, como "constructor". */

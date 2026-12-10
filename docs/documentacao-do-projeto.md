@@ -178,7 +178,27 @@ A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [d
 1. Na área de admin, cria o associado com nome e e-mails, e adiciona as lojas com CNPJ, razão social e cidade.
 2. Clica em **Escolher pasta** e navega até a pasta da loja em `LOJAS ATENDIDAS`.
 3. Confere a **prévia**, que mostra exatamente o que o associado vai ver.
-4. Para muitas lojas de uma vez, a equipe pode importar uma planilha (card #15).
+4. Para muitas lojas de uma vez, a equipe pode importar uma planilha (card #15), como descrito a seguir.
+
+#### Importar associados por planilha (card #15)
+
+A tela fica em `/admin/importar`. Ela já está desenhada, com dados de exemplo, no grupo "Admin" da `/previa` (guia em [docs/design-system/componentes/ImportacaoDeAssociados.md](design-system/componentes/ImportacaoDeAssociados.md)).
+
+1. A equipe baixa o **modelo** (`public/modelo-importacao-associados.csv`) e preenche uma linha por loja, com as colunas: nome do associado, CNPJ, razão social, nome fantasia, cidade, e-mails e nome da pasta no SharePoint.
+2. Envia o arquivo `.xlsx` ou `.csv` (até 800 KB e 1000 linhas). Nada é gravado nesse momento.
+3. O portal mostra a **prévia**: o que será gravado, o que já existe e o que tem erro, linha por linha, com o motivo (CNPJ inválido ou repetido, pasta não encontrada, e-mail inválido, campo em branco e outros).
+4. A equipe **confirma** ou **cancela**. Cancelar não grava nada. Confirmar grava só as linhas sem erro, numa transação só, e mostra o que foi criado e as linhas que ficaram de fora.
+
+Regras da importação:
+
+- **Pasta:** o nome é casado com as subpastas de `LOJAS ATENDIDAS` sem diferença de acento nem de maiúsculas (`Farmácia São João - Centro` casa com `FARMACIA SAO JOAO CENTRO`), mas não por parte do nome. Pasta em branco, não encontrada ou com o nome repetido no SharePoint é erro da linha. A pasta é única: se ela já está ligada a outra loja (mesmo do mesmo associado), a linha é erro ("Pasta já ligada a outra loja"); se já está ligada à mesma loja, a linha aparece como "Já existe".
+- **Planilha:** no `.xlsx`, só a primeira aba é lida, e a prévia avisa quando há outras. Aspas não fechadas no `.csv` recusam a planilha, dizendo a linha. Nome de associado só com pontuação é erro de campo obrigatório.
+- **Associado:** é identificado pelo nome, sem acento nem diferença de maiúsculas. Linhas com o mesmo nome viram um associado só, com várias lojas e os e-mails somados. A prévia mostra esse agrupamento para a equipe conferir. Se o associado já existe, as lojas e os e-mails novos são acrescentados.
+- **Obrigatórios:** nome do associado, CNPJ, razão social e pasta em cada linha, e pelo menos um e-mail por associado novo (em qualquer loja dele). Nome fantasia e cidade são opcionais. O vínculo da pasta é por loja.
+- **Reimportar** a mesma planilha não duplica nada: o que já existe aparece como "Já existe".
+- **Segurança:** o arquivo é lido só no servidor. O `.xlsx` passa por uma checagem contra zip bomb antes da biblioteca (soma dos tamanhos descompactados abaixo de 20 MB, zip "canônico", com as entradas locais iguais ao diretório central, e endereço das células dentro de 100 000 linhas, 16 384 colunas e 2 milhões de células), fórmulas valem pelo valor e o CNPJ que o Excel transformou em número é recuperado. A confirmação refaz a análise e só grava se a prévia continuar a mesma; se a planilha, uma pasta ou o cadastro mudou, nada é gravado e a tela mostra a prévia nova. Os logs nunca levam CNPJ, e-mail nem nome.
+- **Atualizar a `read-excel-file`:** a versão está fixada em `9.3.20` no `package.json`, de propósito. A checagem de `src/lib/importacao/verificar-zip.ts` depende de como a biblioteca percorre o zip (cabeçalhos locais em sequência, sem olhar o diretório central, e a alocação pelo tamanho declarado). Ao subir a versão, rode `npx vitest run src/lib/importacao` (os testes de `ler-xlsx-ataques.test.ts` reproduzem os ataques) e releia o `verificar-zip.ts` contra o código novo da biblioteca antes de aprovar.
+- **Pendências:** a lista de pastas (card #4), o cadastro e a gravação (cards #5, #7 e #8), a sessão do admin (card #6) e o limite de taxa (card #10) ainda não existem. Até lá, a tela responde "a importação ainda não está disponível". Os detalhes (motivos de erro, impressão, contratos e decisões) estão em [docs/cards/15-importar-associados-planilha.md](cards/15-importar-associados-planilha.md).
 
 **Cadastro de associados e lojas (card #7).** As telas ficam em `/admin/associados` (lista com busca), `/admin/associados/novo` e `/admin/associados/[id]`. Um associado tem nome, um ou mais e-mails e uma ou mais lojas, cada uma com CNPJ (único no portal, também o alfanumérico), razão social, nome fantasia e cidade. O CNPJ de uma loja não muda; o CNPJ inválido ou já usado é recusado, e a mensagem cita a loja e o associado que já o usam. A equipe pode **desativar** um associado (os dados ficam guardados) e reativá-lo depois. As regras ficam em `src/lib/cadastro/`, e o guia completo, em [docs/cards/7-cadastro-associados-lojas.md](cards/7-cadastro-associados-lojas.md). Até os cards #5 (banco) e #6 (sessão do admin), as ações respondem que o cadastro ainda não está disponível, e as telas aparecem na `/previa`.
 
@@ -364,6 +384,7 @@ Os e-mails usam a identidade visual da Farmácias Associadas e sempre têm uma v
 | Arquivos e e-mail  | Microsoft Graph, com o app "Portal PDV" no Entra                                                                                                             |
 | Visual             | Tailwind v4 e o [design system do portal](design-system/README.md): teal `#00b6ad`, laranja `#f97316`, painéis petróleo, Atkinson Hyperlegible Next e Barlow |
 | Validação          | zod                                                                                                                                                          |
+| Planilhas          | `read-excel-file`, só no servidor, para ler `.xlsx` na importação de associados (card #15); o `.csv` tem leitor próprio                                      |
 
 A identidade visual segue a da Farmácias Associadas: cores, logo e nada de emoji no lugar de ícone.
 
