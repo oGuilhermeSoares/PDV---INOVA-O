@@ -30,6 +30,7 @@ import {
   ImportacaoDaPrevia,
   type MomentoDaImportacao,
 } from "./ImportacaoDaPrevia";
+import { TELAS_DE_ENVIOS } from "./telas-de-envios";
 
 const EMAIL = "jo***@gmail.com";
 
@@ -355,6 +356,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       />
     ),
   },
+  ...TELAS_DE_ENVIOS,
   equipe: { titulo: "Equipe", grupo: "Equipe", tela: equipe() },
   "equipe-nao-ligada": {
     titulo: "Entrada ainda não ligada",

@@ -35,6 +35,18 @@ describe("envSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
+  test("EMAIL_CAIXA_SETOR é opcional, mas precisa ser um e-mail quando vem", () => {
+    expect(envSchema.safeParse(minimo).success).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, EMAIL_CAIXA_SETOR: "pdv@x.com.br" })
+        .success,
+    ).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, EMAIL_CAIXA_SETOR: "nao-e-email" })
+        .success,
+    ).toBe(false);
+  });
+
   test("trata opcional vazia como ausente", () => {
     const resultado = envSchema.safeParse({ ...minimo, ENTRA_CLIENT_ID: "" });
 

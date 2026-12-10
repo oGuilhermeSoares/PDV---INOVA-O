@@ -4,13 +4,16 @@ import {
   type RespostaHttp,
   type Transporte,
 } from "@/lib/envio-cliente/enviar-em-partes";
+import type { EnviadorDeEmail, MensagemParaEnvio } from "@/lib/email/portas";
 import type {
   ArmazenamentoDeEnvios,
+  ArquivoRecente,
   AvisoDoLote,
   ChecagemDeAcessoDoEnvio,
   DadosDoAviso,
   DependenciasDoEnvio,
   EnvioRegistrado,
+  HistoricoDeEnvios,
   ItemConferido,
   LimitadorDeTaxa,
   LojaDoAssociado,
@@ -404,6 +407,38 @@ export function criarAvisoEmMemoria(): AvisoEmMemoria {
     },
   };
   return aviso;
+}
+
+export type EnviadorEmMemoria = EnviadorDeEmail & {
+  enviados: MensagemParaEnvio[];
+  /** Quando preenchido, todo `enviar` lança este erro (e não grava nada). */
+  falhaCom: Error | null;
+};
+
+/** O envio de e-mail (card #9) em memória: grava o que "enviou" ou lança. */
+export function criarEnviadorEmMemoria(): EnviadorEmMemoria {
+  const enviador: EnviadorEmMemoria = {
+    enviados: [],
+    falhaCom: null,
+    async enviar(mensagem) {
+      if (enviador.falhaCom) throw enviador.falhaCom;
+      enviador.enviados.push(mensagem);
+    },
+  };
+  return enviador;
+}
+
+/** O histórico (card #5) em memória: arquivos por associado, mais recente primeiro. */
+export function criarHistoricoEmMemoria(
+  porAssociado: Record<string, ArquivoRecente[]>,
+): HistoricoDeEnvios {
+  return {
+    async listarRecentes(associadoId, limite) {
+      return [...(porAssociado[associadoId] ?? [])]
+        .sort((a, b) => b.enviadoEm.getTime() - a.enviadoEm.getTime())
+        .slice(0, limite);
+    },
+  };
 }
 
 export type CenarioDoEnvio = {

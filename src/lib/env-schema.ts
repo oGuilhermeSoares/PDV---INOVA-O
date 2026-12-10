@@ -57,6 +57,9 @@ export const envSchema = z.object({
       .min(32, "precisa ter pelo menos 32 caracteres")
       .regex(/^\S+$/, "não pode ter espaços"),
   ),
+
+  // Caixa do setor que recebe os avisos de envio de fotos e vídeos (card #21)
+  EMAIL_CAIXA_SETOR: opcional(z.email("precisa ser um e-mail")),
 });
 
 export type Env = z.infer<typeof envSchema>;
