@@ -1,4 +1,10 @@
+import type {
+  AssociadoCadastrado,
+  LojaCadastrada,
+  ResumoDoAssociado,
+} from "@/lib/cadastro/portas";
 import { motivoDaRecusa, type ArquivoNaFila } from "@/lib/envio";
+import { prepararSecoes } from "@/lib/area-do-associado/preparar-pastas";
 import { montarSecoes, type ArquivoDaLoja, type PastaDaLoja } from "@/lib/loja";
 
 // O caso documentado (documentação do projeto, seção 7): os nomes dos
@@ -11,8 +17,23 @@ export const JUMALTI = {
 };
 export const FARMACIA_GERAL = { id: "farmacia-geral", nome: "Farmácia Geral" };
 
-function arquivos(nomes: string[], atualizadoEm: string): ArquivoDaLoja[] {
-  return nomes.map((nome) => ({ id: nome, nome, atualizadoEm }));
+/**
+ * O "Baixar tudo" da prévia aponta para a rota de .zip do portal: a loja
+ * inteira sem `secaoId`; uma seção com ele.
+ */
+export function zipDaPrevia(lojaId: string) {
+  return (secaoId?: string) => {
+    const base = `/arquivos/lojas/${encodeURIComponent(lojaId)}/zip`;
+    return secaoId ? `${base}?secao=${encodeURIComponent(secaoId)}` : base;
+  };
+}
+
+function arquivos(
+  nomes: string[],
+  atualizadoEm: string,
+  tamanho = 2_000_000,
+): ArquivoDaLoja[] {
+  return nomes.map((nome) => ({ id: nome, nome, atualizadoEm, tamanho }));
 }
 
 /** 15 fotos do WhatsApp de 10/08, a partir das 09:41:58 da documentação. */
@@ -36,7 +57,10 @@ const BRICK_DA_FARMACIA_GERAL = [
   "BRICK 2004 - PRODUTOS FARM GERAL - MAT04_2026.xlsx",
 ];
 
-function pastasDaJumalti(semFotosDeDepois: boolean): PastaDaLoja[] {
+function pastasDaJumalti(
+  semFotosDeDepois: boolean,
+  videoGrande: boolean,
+): PastaDaLoja[] {
   return [
     {
       nome: "",
@@ -59,10 +83,15 @@ function pastasDaJumalti(semFotosDeDepois: boolean): PastaDaLoja[] {
     },
     {
       nome: "Fotos antes",
-      arquivos: arquivos(
-        ["Vídeo.mp4", ...fotosDoWhatsApp()],
-        "2026-08-10T09:44:00-03:00",
-      ),
+      arquivos: [
+        ...arquivos(
+          ["Vídeo.mp4"],
+          "2026-08-10T09:44:00-03:00",
+          // 600 MB passa do teto de 500 MB do .zip.
+          videoGrande ? 600 * 1024 * 1024 : undefined,
+        ),
+        ...arquivos(fotosDoWhatsApp(), "2026-08-10T09:44:00-03:00"),
+      ],
     },
     {
       nome: "Fotos Depois",
@@ -76,8 +105,11 @@ function pastasDaJumalti(semFotosDeDepois: boolean): PastaDaLoja[] {
   ];
 }
 
-export function secoesDaJumalti({ semFotosDeDepois = false } = {}) {
-  return montarSecoes(pastasDaJumalti(semFotosDeDepois));
+export function secoesDaJumalti({
+  semFotosDeDepois = false,
+  videoGrande = false,
+} = {}) {
+  return montarSecoes(pastasDaJumalti(semFotosDeDepois, videoGrande));
 }
 
 // A tela de envio: nomes como o celular gera (iPhone e WhatsApp), só na
@@ -119,6 +151,16 @@ export function filaDeExemplo(
   });
 }
 
+/** Uma loja recém-liberada: todas as seções vazias, sem "Baixar tudo". */
+export function secoesVazias() {
+  return montarSecoes([
+    { nome: "", arquivos: [] },
+    { nome: "Estudos", arquivos: [] },
+    { nome: "Fotos antes", arquivos: [] },
+    { nome: "Fotos Depois", arquivos: [] },
+  ]);
+}
+
 /** A segunda loja do mesmo associado: só o estudo, o resto ainda vazio. */
 export function secoesDaFarmaciaGeral() {
   return montarSecoes([
@@ -129,5 +171,161 @@ export function secoesDaFarmaciaGeral() {
     },
     { nome: "Fotos antes", arquivos: [] },
     { nome: "Fotos Depois", arquivos: [] },
+  ]);
+}
+
+// O cadastro de associados (card #7): CNPJs válidos de exemplo. Os dois
+// primeiros são as lojas do mesmo associado, como no caso documentado.
+const CNPJ_JUMAUTI = "11222333000181";
+const CNPJ_FARMACIA_GERAL = "11444777000161";
+const CNPJ_OUTRA_LOJA = "45997418000153";
+
+function lojaDeExemplo(
+  associadoId: string,
+  id: string,
+  cnpj: string,
+  razaoSocial: string,
+  nomeFantasia: string | null,
+  cidade: string | null,
+): LojaCadastrada {
+  return { id, associadoId, cnpj, razaoSocial, nomeFantasia, cidade };
+}
+
+const BASE_DO_ASSOCIADO = {
+  ultimoAcessoEm: null,
+  criadoEm: new Date("2026-11-20T12:00:00-03:00"),
+  desativadoEm: null,
+} as const;
+
+/** Dois CNPJs, duas lojas, um associado: Drogaria Jumauti e Farmácia Geral. */
+export const ASSOCIADO_JUMAUTI: AssociadoCadastrado = {
+  ...BASE_DO_ASSOCIADO,
+  id: "rede-jumauti",
+  nome: "Rede Jumauti",
+  emails: ["dono@jumauti.com.br", "financeiro@jumauti.com.br"],
+  ativo: true,
+  pastaLigada: true,
+  lojas: [
+    lojaDeExemplo(
+      "rede-jumauti",
+      "loja-jumauti",
+      CNPJ_JUMAUTI,
+      "Drogaria Jumauti Ltda",
+      "Drogaria Jumauti",
+      "Caxias do Sul",
+    ),
+    lojaDeExemplo(
+      "rede-jumauti",
+      "loja-farmacia-geral",
+      CNPJ_FARMACIA_GERAL,
+      "Farmácia Geral Ltda",
+      "Farmácia Geral",
+      "Caxias do Sul",
+    ),
+  ],
+};
+
+export const ASSOCIADO_DESATIVADO: AssociadoCadastrado = {
+  ...ASSOCIADO_JUMAUTI,
+  ativo: false,
+  desativadoEm: new Date("2026-11-30T10:00:00-03:00"),
+};
+
+function resumir({ lojas, ...resto }: AssociadoCadastrado): ResumoDoAssociado {
+  return { ...resto, lojas: lojas.length };
+}
+
+/** A lista: completo, sem pasta, sem e-mail e desativado. */
+export const ASSOCIADOS_DE_EXEMPLO: ResumoDoAssociado[] = [
+  {
+    ...resumir(ASSOCIADO_JUMAUTI),
+    ultimoAcessoEm: new Date("2026-11-30T15:30:00-03:00"),
+  },
+  {
+    ...resumir({
+      ...BASE_DO_ASSOCIADO,
+      id: "drogarias-sao-joao",
+      nome: "Drogarias São João",
+      emails: ["contato@saojoao.com.br"],
+      ativo: true,
+      pastaLigada: false,
+      lojas: [
+        lojaDeExemplo(
+          "drogarias-sao-joao",
+          "loja-sao-joao",
+          CNPJ_OUTRA_LOJA,
+          "São João Comércio de Medicamentos Ltda",
+          "Drogaria São João",
+          "Bento Gonçalves",
+        ),
+      ],
+    }),
+  },
+  {
+    ...resumir(ASSOCIADO_JUMAUTI),
+    id: "farmacia-vida",
+    nome: "Farmácia Vida",
+    emails: [],
+    lojas: 1,
+    pastaLigada: true,
+  },
+  {
+    ...resumir(ASSOCIADO_DESATIVADO),
+    id: "drogaria-popular",
+    nome: "Drogaria Popular",
+    lojas: 1,
+  },
+];
+/**
+ * Card #11: a Jumalti com uma pasta extra ("Promoção de Outubro") e arquivos
+ * soltos na raiz, que vão para Relatórios.
+ */
+export function secoesComPastaExtra() {
+  return prepararSecoes([
+    {
+      nome: "",
+      arquivos: arquivos(
+        [
+          "Assessoria GC - Jumauti Ltda (1).pdf",
+          "Planograma da gôndola de dermocosméticos - versão final para impressão.pdf",
+        ],
+        "2026-10-28T10:15:00-03:00",
+      ),
+    },
+    {
+      nome: "Promoção de Outubro",
+      arquivos: arquivos(
+        ["Cartaz A3.pdf", "Tabela de preços.xlsx"],
+        "2026-10-05T09:00:00-03:00",
+      ),
+    },
+    { nome: "Fotos antes", arquivos: arquivos(["Foto 1.jpeg"], "2026-08-10") },
+  ]);
+}
+
+/** Card #11: um PDF solto na pasta de fotos aparece em lista, abaixo da grade. */
+export function secoesComPdfNasFotos() {
+  return prepararSecoes([
+    {
+      nome: "Fotos antes",
+      arquivos: arquivos(
+        ["Vitrine 1.jpeg", "Vitrine 2.jpeg", "Medidas da fachada.pdf"],
+        "2026-08-10T09:44:00-03:00",
+      ),
+    },
+    { nome: "Fotos Depois", arquivos: [] },
+  ]);
+}
+
+/** Card #11: fotos HEIC do iPhone e vídeo MOV, que nem todo navegador toca. */
+export function secoesComHeicEMov() {
+  return prepararSecoes([
+    {
+      nome: "Fotos antes",
+      arquivos: arquivos(
+        ["IMG_2041.HEIC", "IMG_2042.HEIC", "VID_0007.MOV", "Vídeo.mp4"],
+        "2026-11-26T10:12:00-03:00",
+      ),
+    },
   ]);
 }
