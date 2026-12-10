@@ -14,10 +14,23 @@ import {
   JUMALTI,
   LEVA_DE_EXEMPLO,
   filaDeExemplo,
+  secoesComHeicEMov,
+  secoesComPastaExtra,
+  secoesComPdfNasFotos,
   secoesDaFarmaciaGeral,
   secoesDaJumalti,
+  secoesVazias,
+  zipDaPrevia,
 } from "./dados-de-exemplo";
+import { TELAS_DE_ACESSOS } from "./telas-de-acessos";
+import { TELAS_DE_CONTA_DESATIVADA } from "./telas-de-conta-desativada";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
+import { TELAS_DO_ADMIN } from "./telas-do-admin";
+import {
+  ImportacaoDaPrevia,
+  type MomentoDaImportacao,
+} from "./ImportacaoDaPrevia";
+import { TELAS_DE_ENVIOS } from "./telas-de-envios";
 import { TELAS_DE_AVISO_AUTOMATICO } from "./telas-de-aviso-automatico";
 
 const EMAIL = "jo***@gmail.com";
@@ -33,7 +46,7 @@ const DUAS_LOJAS = [
 
 type ItemDaPrevia = {
   titulo: string;
-  grupo: "Associado" | "Loja" | "Envio" | "Equipe";
+  grupo: "Associado" | "Loja" | "Envio" | "Equipe" | "Admin";
   /** A página inteira, já no estado. */
   tela: ReactNode;
 };
@@ -66,12 +79,17 @@ function codigo({
   );
 }
 
-function envio(estadoInicial?: EstadoInicialDoEnvio, lojas = UMA_LOJA) {
+function envio(
+  estadoInicial?: EstadoInicialDoEnvio,
+  lojas = UMA_LOJA,
+  falhaNoMeio?: string,
+) {
   return (
     <EnvioDaPrevia
       lojas={lojas}
       lojaId={JUMALTI.id}
       estadoInicial={estadoInicial}
+      falhaNoMeio={falhaNoMeio}
     />
   );
 }
@@ -82,6 +100,10 @@ function equipe(estadoInicial?: RespostaDaEntrada) {
       <EntradaDaEquipe estadoInicial={estadoInicial} />
     </TelaDaEquipe>
   );
+}
+
+function importacao(momento: MomentoDaImportacao) {
+  return <ImportacaoDaPrevia momento={momento} />;
 }
 
 /** Cada tela de entrada em cada estado, desenhada inteira. */
@@ -157,6 +179,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         lojas={UMA_LOJA}
         secoes={secoesDaJumalti()}
         enviarHref="/previa/envio"
+        zipHref={zipDaPrevia(JUMALTI.id)}
       />
     ),
   },
@@ -169,6 +192,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         lojas={DUAS_LOJAS}
         secoes={secoesDaJumalti()}
         enviarHref="/previa/envio-varias-lojas"
+        zipHref={zipDaPrevia(JUMALTI.id)}
       />
     ),
   },
@@ -181,6 +205,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         lojas={DUAS_LOJAS}
         secoes={secoesDaFarmaciaGeral()}
         enviarHref="/previa/envio-varias-lojas"
+        zipHref={zipDaPrevia(FARMACIA_GERAL.id)}
       />
     ),
   },
@@ -193,6 +218,33 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         lojas={[{ ...JUMALTI, href: "/previa/loja-secao-vazia" }]}
         secoes={secoesDaJumalti({ semFotosDeDepois: true })}
         enviarHref="/previa/envio"
+        zipHref={zipDaPrevia(JUMALTI.id)}
+      />
+    ),
+  },
+  "loja-grande-demais": {
+    titulo: "Fotos e vídeos grandes demais para um .zip",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-grande-demais" }]}
+        secoes={secoesDaJumalti({ videoGrande: true })}
+        enviarHref="/previa/envio"
+        zipHref={zipDaPrevia(JUMALTI.id)}
+      />
+    ),
+  },
+  "loja-vazia": {
+    titulo: "Loja sem nenhum arquivo ainda",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-vazia" }]}
+        secoes={secoesVazias()}
+        enviarHref="/previa/envio"
+        zipHref={zipDaPrevia(JUMALTI.id)}
       />
     ),
   },
@@ -205,6 +257,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
         lojas={[{ ...JUMALTI, href: "/previa/loja-erro" }]}
         secoes={[]}
         enviarHref="/previa/envio"
+        zipHref={zipDaPrevia(JUMALTI.id)}
         erro
       />
     ),
@@ -251,6 +304,18 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       ),
     }),
   },
+  "envio-falha-no-meio": {
+    titulo: "Um arquivo cai no meio (clique em Enviar)",
+    grupo: "Envio",
+    tela: envio(
+      {
+        momento: "antes",
+        fila: filaDeExemplo(LEVA_DE_EXEMPLO, () => "pronto"),
+      },
+      UMA_LOJA,
+      LEVA_DE_EXEMPLO[4].nome,
+    ),
+  },
   "envio-concluido": {
     titulo: "Envio concluído",
     grupo: "Envio",
@@ -259,6 +324,40 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       fila: filaDeExemplo(LEVA_DE_EXEMPLO, () => "enviado"),
     }),
   },
+  "loja-pasta-extra": {
+    titulo: "Pasta extra e arquivos soltos",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-pasta-extra" }]}
+        secoes={secoesComPastaExtra()}
+      />
+    ),
+  },
+  "loja-foto-com-pdf": {
+    titulo: "PDF solto na pasta de fotos",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-foto-com-pdf" }]}
+        secoes={secoesComPdfNasFotos()}
+      />
+    ),
+  },
+  "loja-heic-mov": {
+    titulo: "Fotos HEIC e vídeo MOV",
+    grupo: "Loja",
+    tela: (
+      <TelaDaLoja
+        loja={JUMALTI}
+        lojas={[{ ...JUMALTI, href: "/previa/loja-heic-mov" }]}
+        secoes={secoesComHeicEMov()}
+      />
+    ),
+  },
+  ...TELAS_DE_ENVIOS,
   equipe: { titulo: "Equipe", grupo: "Equipe", tela: equipe() },
   "equipe-nao-ligada": {
     titulo: "Entrada ainda não ligada",
@@ -279,6 +378,44 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       aviso: { tom: "erro", texto: MENSAGENS.equipeForaDoDominio },
     }),
   },
+  ...TELAS_DO_ADMIN,
+  "importar-enviar": {
+    titulo: "Importar associados, enviar a planilha",
+    grupo: "Admin",
+    tela: importacao("enviar"),
+  },
+  "importar-recusada": {
+    titulo: "Planilha recusada, faltam colunas",
+    grupo: "Admin",
+    tela: importacao("recusada"),
+  },
+  "importar-previa": {
+    titulo: "Prévia com erros por linha",
+    grupo: "Admin",
+    tela: importacao("revisar"),
+  },
+  "importar-previa-sem-erros": {
+    titulo: "Prévia sem erros",
+    grupo: "Admin",
+    tela: importacao("revisar-sem-erros"),
+  },
+  "importar-previa-so-erros": {
+    titulo: "Prévia em que nada pode ser gravado",
+    grupo: "Admin",
+    tela: importacao("revisar-so-erros"),
+  },
+  "importar-mudou": {
+    titulo: "A planilha mudou desde a prévia",
+    grupo: "Admin",
+    tela: importacao("mudou"),
+  },
+  "importar-concluido": {
+    titulo: "Importação concluída",
+    grupo: "Admin",
+    tela: importacao("concluir"),
+  },
+  ...TELAS_DE_ACESSOS,
+  ...TELAS_DE_CONTA_DESATIVADA,
   ...TELAS_DE_AVISO_AUTOMATICO,
 };
 

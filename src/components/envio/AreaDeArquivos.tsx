@@ -24,6 +24,7 @@ export function AreaDeArquivos({
   fase,
   aoEscolher,
   aoTirar,
+  motivosDaFalha = {},
   erro,
   refDoBotao,
 }: {
@@ -31,6 +32,8 @@ export function AreaDeArquivos({
   fase: FaseDoEnvio;
   aoEscolher: (arquivos: File[]) => void;
   aoTirar: (id: string) => void;
+  /** O porquê de cada arquivo que falhou, pelo id. */
+  motivosDaFalha?: Record<string, string>;
   erro?: string;
   refDoBotao: Ref<HTMLButtonElement>;
 }) {
@@ -124,6 +127,7 @@ export function AreaDeArquivos({
                 arquivo={arquivo}
                 fase={fase}
                 aoTirar={aoTirar}
+                motivoDaFalha={motivosDaFalha[arquivo.id]}
               />
             ))}
           </ul>

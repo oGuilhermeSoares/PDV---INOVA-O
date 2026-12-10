@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { RotateCw, Upload } from "lucide-react";
+import { MonitorSmartphone, RotateCw, Upload } from "lucide-react";
 
 import type { OpcaoDeLoja } from "@/components/loja/SeletorDeLoja";
 import { tipoDoArquivo } from "@/components/ui/ArquivoIcon";
@@ -28,21 +28,29 @@ import { AreaDeArquivos } from "./AreaDeArquivos";
 import { EnvioConcluido } from "./EnvioConcluido";
 import { EscolhaDoDestino } from "./EscolhaDoDestino";
 import { ProtecaoDeSaida } from "./ProtecaoDeSaida";
+import { rodadaDeEnvio, type FecharLote } from "./rodada";
+import { useTelaAcesa } from "./telaAcesa";
+
+/** O aviso de enquanto envia: o celular apagando a tela pode parar o envio. */
+export const AVISO_DA_TELA = "Mantenha esta tela aberta até terminar.";
 
 /**
- * O formulário de envio: os dois passos, a barra de ação e o envio, um arquivo
- * de cada vez, na ordem da escolha. Quem envia de fato é `enviar`: a
- * simulação na prévia, o SharePoint na segunda parte do card #20.
+ * O formulário de envio: os dois passos, a barra de ação e o envio, até três
+ * arquivos ao mesmo tempo, na ordem da escolha (veja `rodadaDeEnvio`). Quem
+ * envia de fato é `enviar`, e quem fecha o lote no fim de cada rodada é
+ * `fechar`: a simulação na prévia, o portal na página de verdade.
  */
 export function FormularioDeEnvio({
   lojas,
   lojaId,
   enviar,
+  fechar,
   estadoInicial,
 }: {
   lojas: OpcaoDeLoja[];
   lojaId: string;
   enviar: EnviarArquivo;
+  fechar?: FecharLote;
   /** `arquivos`: os `File` da fila de partida, que só a prévia passa. */
   estadoInicial?: EstadoInicialDoEnvio & { arquivos?: Map<string, File> };
 }) {
@@ -52,6 +60,11 @@ export function FormularioDeEnvio({
   const [fila, despachar] = useReducer(filaDeEnvio, estadoInicial?.fila ?? []);
   const [rodando, setRodando] = useState(false);
   const [mensagem, setMensagem] = useState("");
+  // O porquê de cada falha, pelo id. Fica fora do reducer, que só tem a
+  // situação do arquivo.
+  const [motivosDaFalha, setMotivosDaFalha] = useState<Record<string, string>>(
+    {},
+  );
 
   // Barra o segundo toque em "Enviar" antes de o estado chegar à tela.
   const rodandoAgora = useRef(false);
@@ -65,13 +78,18 @@ export function FormularioDeEnvio({
   // Ao sair da tela, libera as miniaturas da memória.
   useEffect(() => {
     const urls = miniaturas.current;
+    const rodada = controle;
     return () => {
       urls.forEach((url) => URL.revokeObjectURL(url));
       urls.clear();
+      // Sair da tela (ou desmontar) no meio de um envio para a rodada: sem
+      // isso os arquivos seguiam subindo com a tela já fora do ar.
+      rodada.current?.abort();
     };
   }, []);
 
   const fase = faseDoEnvio(fila, rodando);
+  useTelaAcesa(rodando);
   const loja = lojas.find(({ id }) => id === lojaEscolhida) ?? lojas[0];
   const prontos = fila.filter((a) => a.situacao === "pronto");
   const falhas = fila.filter((a) => a.situacao === "falhou").length;
@@ -114,6 +132,11 @@ export function FormularioDeEnvio({
       miniaturas.current.delete(miniatura);
     }
     arquivos.current.delete(id);
+    setMotivosDaFalha((atuais) => {
+      const resto = { ...atuais };
+      delete resto[id];
+      return resto;
+    });
     despachar({ tipo: "tirou", id });
   }
 
@@ -139,35 +162,25 @@ export function FormularioDeEnvio({
     const controlador = new AbortController();
     controle.current = controlador;
     despachar({ tipo: "recomecou" });
-    const destino = { lojaId: lojaEscolhida, momento };
+    setMotivosDaFalha({});
 
-    for (const id of ids) {
-      if (controlador.signal.aborted) break;
-      despachar({ tipo: "comecou", id });
-      const arquivo = arquivos.current.get(id);
-      if (!arquivo) {
-        despachar({ tipo: "falhou", id });
-        continue;
-      }
-      try {
-        await enviar(arquivo, destino, {
-          sinal: controlador.signal,
-          aoProgredir: (fracao) => despachar({ tipo: "progrediu", id, fracao }),
-        });
-        despachar({ tipo: "terminou", id });
-      } catch {
-        if (controlador.signal.aborted) {
-          despachar({ tipo: "parou" });
-          break;
-        }
-        despachar({ tipo: "falhou", id });
-      }
+    try {
+      await rodadaDeEnvio({
+        ids,
+        arquivoDe: (id) => arquivos.current.get(id),
+        enviar,
+        fechar,
+        destino: { lojaId: lojaEscolhida, momento },
+        sinal: controlador.signal,
+        despachar,
+        aoFalhar: (id, motivo) =>
+          setMotivosDaFalha((atuais) => ({ ...atuais, [id]: motivo })),
+      });
+    } finally {
+      rodandoAgora.current = false;
+      setRodando(false);
     }
-
-    rodandoAgora.current = false;
-    setRodando(false);
   }
-
   function enviarMais() {
     miniaturas.current.forEach((url) => URL.revokeObjectURL(url));
     miniaturas.current.clear();
@@ -175,6 +188,7 @@ export function FormularioDeEnvio({
     // Desenha os passos de novo antes de levar o foco à primeira pergunta.
     flushSync(() => {
       despachar({ tipo: "limpou" });
+      setMotivosDaFalha({});
       setMomento(undefined);
       setErros({});
       setMensagem("");
@@ -211,6 +225,7 @@ export function FormularioDeEnvio({
             fase={fase}
             aoEscolher={aoEscolher}
             aoTirar={aoTirar}
+            motivosDaFalha={motivosDaFalha}
             erro={erros.arquivos}
             refDoBotao={refDoBotao}
           />
@@ -218,7 +233,7 @@ export function FormularioDeEnvio({
             <Aviso tom="erro">{mensagemDeFalha(falhas)}</Aviso>
           )}
           {/* Presa embaixo: numa lista longa, o botão continua à mão. */}
-          <div className="sticky bottom-0 z-10 -mx-4 border-t border-gray-200 bg-white px-4 py-4 sm:mx-0 sm:rounded-2xl sm:border sm:px-6">
+          <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t border-gray-200 bg-white px-4 py-4 sm:mx-0 sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:border sm:px-6">
             {fase === "com-falha" ? (
               <Button
                 onClick={() => void enviarTudo()}
@@ -243,13 +258,23 @@ export function FormularioDeEnvio({
                 )}
               </Button>
             )}
+            {/* Fora da região ao vivo: o "Enviando…" do botão já avisa. */}
+            {fase === "enviando" && (
+              <p className="text-apoio flex items-start justify-center gap-1.5 text-gray-600 sm:justify-start">
+                <MonitorSmartphone
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                {AVISO_DA_TELA}
+              </p>
+            )}
           </div>
         </div>
       )}
 
       {/* Anuncia o resultado da escolha e cada arquivo que termina, não cada
-          pedaço da barra. */}
-      <div aria-live="polite" className="sr-only">
+          pedaço das barras: com três subindo juntos, seria um falatório. */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
         {textoAoVivo(fase, fila, mensagem)}
       </div>
 

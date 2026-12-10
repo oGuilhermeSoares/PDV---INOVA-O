@@ -48,9 +48,22 @@ export const envSchema = z.object({
   SHAREPOINT_DRIVE_ID: opcional(z.string().trim().min(1)),
   SHAREPOINT_PASTA_LOJAS_ID: opcional(z.string().trim().min(1)),
 
+  // Assina os tokens do envio de fotos e vídeos (card #20)
+  ENVIO_SEGREDO: opcional(
+    z.string().min(32, "precisa ter pelo menos 32 caracteres"),
+  ),
+
   // Caixa do setor que envia os e-mails (card #9)
   EMAIL_REMETENTE: opcional(z.email("precisa ser um e-mail")),
 
+  // Registro de acessos (card #16)
+  REGISTRO_ACESSOS_MESES: opcional(
+    z.coerce
+      .number()
+      .int("precisa ser um número inteiro")
+      .min(1, "precisa ser de 1 a 60 meses")
+      .max(60, "precisa ser de 1 a 60 meses"),
+  ),
   CRON_SECRET: opcional(
     z
       .string()
@@ -71,6 +84,9 @@ export const envSchema = z.object({
   AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS: opcional(
     inteiroDecimal(60, 2880, "precisa ser de 60 a 2880 minutos"),
   ),
+
+  // Caixa do setor que recebe os avisos de envio de fotos e vídeos (card #21)
+  EMAIL_CAIXA_SETOR: opcional(z.email("precisa ser um e-mail")),
 });
 
 export type Env = z.infer<typeof envSchema>;

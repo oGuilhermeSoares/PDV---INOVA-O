@@ -35,6 +35,18 @@ describe("envSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
+  test("EMAIL_CAIXA_SETOR é opcional, mas precisa ser um e-mail quando vem", () => {
+    expect(envSchema.safeParse(minimo).success).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, EMAIL_CAIXA_SETOR: "pdv@x.com.br" })
+        .success,
+    ).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, EMAIL_CAIXA_SETOR: "nao-e-email" })
+        .success,
+    ).toBe(false);
+  });
+
   test("trata opcional vazia como ausente", () => {
     const resultado = envSchema.safeParse({ ...minimo, ENTRA_CLIENT_ID: "" });
 
@@ -50,12 +62,43 @@ describe("envSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
-  test("CRON_SECRET é opcional", () => {
+  test("recusa ENVIO_SEGREDO curto e aceita ausente", () => {
+    expect(
+      envSchema.safeParse({ ...minimo, ENVIO_SEGREDO: "curto" }).success,
+    ).toBe(false);
+    expect(envSchema.safeParse(minimo).success).toBe(true);
+    expect(
+      envSchema.safeParse({ ...minimo, ENVIO_SEGREDO: "e".repeat(32) }).success,
+    ).toBe(true);
+  });
+
+  test("REGISTRO_ACESSOS_MESES e CRON_SECRET são opcionais", () => {
     const resultado = envSchema.safeParse(minimo);
     expect(resultado.success).toBe(true);
     if (resultado.success) {
+      expect(resultado.data.REGISTRO_ACESSOS_MESES).toBeUndefined();
       expect(resultado.data.CRON_SECRET).toBeUndefined();
     }
+  });
+
+  test("REGISTRO_ACESSOS_MESES vira número de 1 a 60", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({ ...minimo, REGISTRO_ACESSOS_MESES: valor });
+    const ok = com("12");
+    expect(ok.success && ok.data.REGISTRO_ACESSOS_MESES).toBe(12);
+    expect(com("1").success).toBe(true);
+    expect(com("60").success).toBe(true);
+    for (const ruim of ["0", "61", "-1", "1.5", "doze"]) {
+      expect(com(ruim).success, ruim).toBe(false);
+    }
+  });
+
+  test("REGISTRO_ACESSOS_MESES vazio conta como ausente", () => {
+    const resultado = envSchema.safeParse({
+      ...minimo,
+      REGISTRO_ACESSOS_MESES: "",
+    });
+    expect(resultado.success).toBe(true);
   });
 
   test("CRON_SECRET exige 32 caracteres ou mais, sem espaço", () => {

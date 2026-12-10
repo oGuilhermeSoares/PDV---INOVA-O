@@ -157,6 +157,8 @@ Esboço da tela no celular:
 - Vídeos tocam no navegador e PDFs abrem no navegador. Planilhas são baixadas.
 - O seletor no topo aparece quando o associado tem mais de uma loja.
 
+Cada arquivo abre, baixa ou mostra a miniatura por uma rota do portal (`/arquivos/[itemId]/ver`, `/baixar` e `/miniatura`), que confere a permissão antes de entregar. Essas rotas estão escritas e testadas com dublês; falta ligar o Graph, o vínculo das pastas e o login (cards #4, #5/#8 e #6/#10). Veja [docs/cards/12-acesso-protegido-arquivos.md](cards/12-acesso-protegido-arquivos.md).
+
 ### 6.3 O associado envia fotos e vídeos
 
 1. Toca em **Enviar fotos e vídeos**. No celular, isso abre a galeria ou a câmera.
@@ -165,7 +167,7 @@ Esboço da tela no celular:
 4. Os arquivos entram na pasta da loja no SharePoint. Se já existir um arquivo com o mesmo nome, o novo é renomeado e nada é sobrescrito.
 5. A equipe recebe um aviso único para o envio inteiro, por exemplo: "Drogaria Jumalti enviou 12 fotos e 1 vídeo".
 
-A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade para o SharePoint é a segunda parte do card #20.
+A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [docs/design-system/componentes/TelaDeEnvio.md](design-system/componentes/TelaDeEnvio.md)). O envio de verdade, direto do navegador para o SharePoint, está escrito e testado com dublês; falta ligar o Graph, o login e o banco (cards #3, #4, #5 e #10, e o e-mail do #9). O aviso à equipe (#21) está escrito: um e-mail por lote, para a caixa do setor (`EMAIL_CAIXA_SETOR`), e a lista dos últimos envios no admin está pronta como componente, ainda sem ligar à página do associado (depende do #6 e do #7). Pendente com a Camila: e-mail ou Teams (pergunta 3). Veja [docs/cards/20-envio-fotos-videos.md](cards/20-envio-fotos-videos.md).
 
 ### 6.4 A equipe publica um relatório e avisa o associado
 
@@ -178,7 +180,29 @@ A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [d
 1. Na área de admin, cria o associado com nome e e-mails, e adiciona as lojas com CNPJ, razão social e cidade.
 2. Clica em **Escolher pasta** e navega até a pasta da loja em `LOJAS ATENDIDAS`.
 3. Confere a **prévia**, que mostra exatamente o que o associado vai ver.
-4. Para muitas lojas de uma vez, a equipe pode importar uma planilha (card #15).
+4. Para muitas lojas de uma vez, a equipe pode importar uma planilha (card #15), como descrito a seguir.
+
+**Cadastro de associados e lojas (card #7).** As telas ficam em `/admin/associados` (lista com busca), `/admin/associados/novo` e `/admin/associados/[id]`. Um associado tem nome, um ou mais e-mails e uma ou mais lojas, cada uma com CNPJ (único no portal, também o alfanumérico), razão social, nome fantasia e cidade. O CNPJ de uma loja não muda; o CNPJ inválido ou já usado é recusado, e a mensagem cita a loja e o associado que já o usam. A equipe pode **desativar** um associado (os dados ficam guardados) e reativá-lo depois. As regras ficam em `src/lib/cadastro/`, e o guia completo, em [docs/cards/7-cadastro-associados-lojas.md](cards/7-cadastro-associados-lojas.md). Até os cards #5 (banco) e #6 (sessão do admin), as ações respondem que o cadastro ainda não está disponível, e as telas aparecem na `/previa`.
+
+#### Importar associados por planilha (card #15)
+
+A tela fica em `/admin/importar`. Ela já está desenhada, com dados de exemplo, no grupo "Admin" da `/previa` (guia em [docs/design-system/componentes/ImportacaoDeAssociados.md](design-system/componentes/ImportacaoDeAssociados.md)).
+
+1. A equipe baixa o **modelo** (`public/modelo-importacao-associados.csv`) e preenche uma linha por loja, com as colunas: nome do associado, CNPJ, razão social, nome fantasia, cidade, e-mails e nome da pasta no SharePoint.
+2. Envia o arquivo `.xlsx` ou `.csv` (até 800 KB e 1000 linhas). Nada é gravado nesse momento.
+3. O portal mostra a **prévia**: o que será gravado, o que já existe e o que tem erro, linha por linha, com o motivo (CNPJ inválido ou repetido, pasta não encontrada, e-mail inválido, campo em branco e outros).
+4. A equipe **confirma** ou **cancela**. Cancelar não grava nada. Confirmar grava só as linhas sem erro, numa transação só, e mostra o que foi criado e as linhas que ficaram de fora.
+
+Regras da importação:
+
+- **Pasta:** o nome é casado com as subpastas de `LOJAS ATENDIDAS` sem diferença de acento nem de maiúsculas (`Farmácia São João - Centro` casa com `FARMACIA SAO JOAO CENTRO`), mas não por parte do nome. Pasta em branco, não encontrada ou com o nome repetido no SharePoint é erro da linha. A pasta é única: se ela já está ligada a outra loja (mesmo do mesmo associado), a linha é erro ("Pasta já ligada a outra loja"); se já está ligada à mesma loja, a linha aparece como "Já existe".
+- **Planilha:** no `.xlsx`, só a primeira aba é lida, e a prévia avisa quando há outras. Aspas não fechadas no `.csv` recusam a planilha, dizendo a linha. Nome de associado só com pontuação é erro de campo obrigatório.
+- **Associado:** é identificado pelo nome, sem acento nem diferença de maiúsculas. Linhas com o mesmo nome viram um associado só, com várias lojas e os e-mails somados. A prévia mostra esse agrupamento para a equipe conferir. Se o associado já existe, as lojas e os e-mails novos são acrescentados.
+- **Obrigatórios:** nome do associado, CNPJ, razão social e pasta em cada linha, e pelo menos um e-mail por associado novo (em qualquer loja dele). Nome fantasia e cidade são opcionais. O vínculo da pasta é por loja.
+- **Reimportar** a mesma planilha não duplica nada: o que já existe aparece como "Já existe".
+- **Segurança:** o arquivo é lido só no servidor. O `.xlsx` passa por uma checagem contra zip bomb antes da biblioteca (soma dos tamanhos descompactados abaixo de 20 MB, zip "canônico", com as entradas locais iguais ao diretório central, e endereço das células dentro de 100 000 linhas, 16 384 colunas e 2 milhões de células), fórmulas valem pelo valor e o CNPJ que o Excel transformou em número é recuperado. A confirmação refaz a análise e só grava se a prévia continuar a mesma; se a planilha, uma pasta ou o cadastro mudou, nada é gravado e a tela mostra a prévia nova. Os logs nunca levam CNPJ, e-mail nem nome.
+- **Atualizar a `read-excel-file`:** a versão está fixada em `9.3.20` no `package.json`, de propósito. A checagem de `src/lib/importacao/verificar-zip.ts` depende de como a biblioteca percorre o zip (cabeçalhos locais em sequência, sem olhar o diretório central, e a alocação pelo tamanho declarado). Ao subir a versão, rode `npx vitest run src/lib/importacao` (os testes de `ler-xlsx-ataques.test.ts` reproduzem os ataques) e releia o `verificar-zip.ts` contra o código novo da biblioteca antes de aprovar.
+- **Pendências:** a lista de pastas (card #4), o cadastro e a gravação (cards #5, #7 e #8), a sessão do admin (card #6) e o limite de taxa (card #10) ainda não existem. Até lá, a tela responde "a importação ainda não está disponível". Os detalhes (motivos de erro, impressão, contratos e decisões) estão em [docs/cards/15-importar-associados-planilha.md](cards/15-importar-associados-planilha.md).
 
 ---
 
@@ -288,7 +312,7 @@ sequenceDiagram
 - O código vale **10 minutos** e aceita no máximo **5 tentativas**. Cada CNPJ pode pedir no máximo **3 códigos a cada 15 minutos**, e também há limite por IP.
 - No banco fica só o hash do código, e cada código vale uma vez.
 - A sessão dura 30 dias, e o associado pode sair a qualquer momento.
-- Se o CNPJ não estiver cadastrado ou o associado estiver desativado, nenhum e-mail é enviado.
+- Se o CNPJ não estiver cadastrado ou o associado estiver desativado, nenhum e-mail é enviado. A regra está em `destinatariosDoCodigo` (`src/lib/cadastro/acesso.ts`): o card #10 só envia para os e-mails que ela devolve, e a resposta a um associado desativado é igual à de um CNPJ desconhecido. Os cards #10 e #11 também conferem que o associado está ativo ao validar uma sessão que já existe.
 
 **Login da equipe**
 
@@ -299,6 +323,9 @@ sequenceDiagram
 
 - Cada pedido de arquivo passa por uma rota do portal. Ela confere a sessão e se o arquivo está **dentro de uma pasta ligada àquele associado**. Só então redireciona para um link curto do SharePoint.
 - Nenhum link do SharePoint vai para a página sem essa checagem.
+- A checagem compara ids e drive, nunca nomes ou caminhos, e falha fechada: qualquer dúvida nega. Arquivo de outro associado, em `Interno`, apagado ou que não existe recebe a mesma resposta (404), para não revelar o que existe. O setor vê tudo o que está dentro da pasta das lojas, inclusive `Interno`.
+- Sem sessão, quem clicou no link vai para o login e volta ao arquivo depois; uma imagem ou vídeo da página recebe 401. O endereço de volta só aceita as rotas de ver e baixar do portal.
+- O redirecionamento não fica em cache e não manda a página de origem ao SharePoint. A miniatura passa pelo portal, só como imagem (JPEG, PNG, WebP ou GIF), com até 2 MiB e 8 segundos.
 
 **Enviar arquivos**
 
@@ -306,6 +333,9 @@ sequenceDiagram
 - O link de envio grava **um arquivo só**, no nome e na pasta que o portal definiu, e expira.
 - O portal aceita só os tipos combinados: fotos JPG, PNG e HEIC, e vídeos MP4 e MOV. O tamanho máximo ainda vai ser definido (veja a [pergunta 5](#16-perguntas-em-aberto)).
 - Arquivos com o mesmo nome **nunca são sobrescritos**. O novo é renomeado.
+- O nome é limpo no servidor (sem caracteres que o SharePoint recusa, sem nomes reservados), e a extensão, o tipo declarado e os primeiros bytes do arquivo precisam combinar. Um arquivo que não confere é recusado; só é apagado se foi o próprio portal que o criou. Arquivo da equipe nunca é apagado.
+- O servidor decide a pasta: o navegador nunca manda caminho nem id de item. O token do envio é assinado (HMAC) e vale até 12 horas (ou menos, se a sessão de envio do Graph vencer antes) para um arquivo só.
+- Cada pedido de envio confere a origem (defesa contra CSRF), tem corpo de até 16 KB, e há limite de 200 envios por hora por associado.
 
 **Permissões no Microsoft 365**
 
@@ -330,6 +360,10 @@ O banco guarda **cadastros e registros, nunca arquivos**.
 | `EnvioAssociado` | Arquivos enviados pelo associado: loja, seção, nome, tamanho, ID no SharePoint e data                                                          |
 | `AvisoEnviado`   | E-mails "material novo" enviados ao associado: quem enviou e quando                                                                            |
 
+O registro de acessos (card #16) guarda o login (CNPJ usado) e cada arquivo aberto ou baixado, sem IP nem user-agent, e a equipe vê o último acesso e o histórico de cada associado. Os registros com mais de 12 meses (`REGISTRO_ACESSOS_MESES`) são apagados por uma rota de cron protegida por `CRON_SECRET`. O código já está escrito, com dublês; falta o banco (#5; sugestão de duas tabelas, `AcessoLogin` e `AcessoArquivo`), o login do associado (#10) e o zip (#17). Veja [docs/cards/16-registro-de-acessos.md](cards/16-registro-de-acessos.md).
+
+A situação do associado (card #26) é o `ativo` do cadastro: a equipe desativa o associado inteiro (todas as lojas e CNPJs) com motivo (`mensalidade` ou `outro`), e o histórico guarda quem, quando e por quê. Nada é apagado; reativar devolve tudo. O código já está escrito, com dublês; falta o banco (#5), a ação no cadastro (#7) e o aviso por e-mail no login (#10). Veja [docs/cards/26-desabilitar-loja.md](cards/26-desabilitar-loja.md).
+
 O banco começa local no desenvolvimento. Postgres ou MySQL é decidido junto com a hospedagem, e o código não usa recurso exclusivo de nenhum dos dois.
 
 ---
@@ -344,6 +378,8 @@ Todos saem pelo **Microsoft Graph**, a partir de uma caixa do setor que ainda va
 | **Material novo disponível**                   | Associado     | Quando a equipe clica em "avisar associado". Substitui o e-mail com o PDF e o estudo anexados |
 | **O associado enviou fotos e vídeos**          | Equipe de PDV | Depois de um envio, num aviso único para o envio inteiro                                      |
 | **Aviso automático de material novo** (futuro) | Associado     | Quando a equipe sobe arquivo novo no SharePoint (card #18)                                    |
+
+O aviso de envio vai para a caixa do setor (`EMAIL_CAIXA_SETOR`), que pode ser a mesma que envia os códigos. Se a equipe preferir o Teams (pergunta 3), só o adaptador do aviso muda.
 
 Os e-mails usam a identidade visual da Farmácias Associadas e sempre têm uma versão em texto simples.
 
@@ -362,6 +398,7 @@ Os e-mails usam a identidade visual da Farmácias Associadas e sempre têm uma v
 | Arquivos e e-mail  | Microsoft Graph, com o app "Portal PDV" no Entra                                                                                                             |
 | Visual             | Tailwind v4 e o [design system do portal](design-system/README.md): teal `#00b6ad`, laranja `#f97316`, painéis petróleo, Atkinson Hyperlegible Next e Barlow |
 | Validação          | zod                                                                                                                                                          |
+| Planilhas          | `read-excel-file`, só no servidor, para ler `.xlsx` na importação de associados (card #15); o `.csv` tem leitor próprio                                      |
 
 A identidade visual segue a da Farmácias Associadas: cores, logo e nada de emoji no lugar de ícone.
 
@@ -411,12 +448,12 @@ Cada tarefa é um card no [quadro PDV - INOVAÇÃO](https://github.com/users/oGu
 | #8  | Admin: ligar a pasta do SharePoint    | A fazer             | Alta       | Médio   | —                  |
 | #9  | Envio de e-mails pela caixa do setor  | A fazer             | Alta       | Pequeno | —                  |
 | #10 | Login do associado: CNPJ + código     | A fazer             | Alta       | Grande  | —                  |
-| #11 | Área do associado                     | A fazer             | Alta       | Grande  | —                  |
+| #11 | Área do associado                     | Em andamento        | Alta       | Grande  | —                  |
 | #12 | Acesso protegido aos arquivos         | A fazer             | Alta       | Pequeno | —                  |
 | #13 | Publicar o portal                     | A fazer             | Alta       | Médio   | —                  |
 | #14 | Botão "avisar associado"              | A fazer             | Média      | Pequeno | —                  |
 | #15 | Importar associados por planilha      | A fazer             | Média      | Médio   | —                  |
-| #16 | Registro de acessos                   | A fazer             | Média      | Pequeno | —                  |
+| #16 | Registro de acessos                   | Em andamento        | Média      | Pequeno | —                  |
 | #17 | Baixar tudo em .zip                   | A fazer             | Média      | Médio   | —                  |
 | #18 | Aviso automático de arquivo novo      | Em andamento        | Baixa      | Grande  | —                  |
 
@@ -431,6 +468,7 @@ Os cards foram escritos antes do retorno da Camila. Ainda falta aplicar no quadr
 - **#11:** o texto fala em "substituir o zip". Passa a ser "mostrar relatórios, estudo, fotos e vídeos". Também entra a seção **Relatórios** para os arquivos soltos na pasta.
 - **#14:** o aviso substitui o e-mail com **o PDF da assessoria e a pasta do estudo**, e não um zip.
 - **#17:** rever a prioridade, já que hoje ninguém recebe um zip com tudo.
+- **#17, parte do servidor (pronta):** a rota `GET /arquivos/lojas/[lojaId]/zip` gera o .zip da loja inteira ou de uma seção (`?secao=`), em streaming e sem compressão, com teto de 500 MB somando os arquivos (acima disso, com mais de 5.000 arquivos ou com arquivo sem tamanho informado, a rota responde 413). O teto existe por causa do tempo máximo da função na Vercel (300 s no Hobby, até 800 s no Pro) e deve ser calibrado depois de medir. Ela só funciona de verdade depois dos cards #4 e #10. Detalhes em [docs/cards/17-baixar-tudo-zip.md](cards/17-baixar-tudo-zip.md).
 - **Card novo: "Associado envia fotos e vídeos pelo portal"** (Alta, Grande). Inclui a tela de envio, a sessão de envio do Graph direto do navegador, o progresso por arquivo, os tipos e o tamanho permitidos, o tratamento de nomes repetidos e o registro em `EnvioAssociado`. Antes de começar, vale um teste rápido para confirmar que o navegador consegue enviar direto para o link do SharePoint.
 - **Card novo: "Avisar a equipe quando o associado enviar fotos e vídeos"** (Alta, Pequeno). Um aviso único por envio.
 
@@ -450,6 +488,7 @@ Os cards foram escritos antes do retorno da Camila. Ainda falta aplicar no quadr
 | 18/11/2026 | Hoje, só os relatórios (o PDF da assessoria e o estudo de mercado) vão por e-mail. As fotos e os vídeos chegam do associado pelo WhatsApp | Camila                                    |
 | 18/11/2026 | **O associado também envia fotos e vídeos pelo portal**                                                                                   | Camila                                    |
 | 18/11/2026 | Proposta: os envios vão direto do navegador para o SharePoint, com link liberado pelo portal                                              | Equipe técnica (a confirmar no card novo) |
+| 01/12/2026 | Card #11: ficam as seções de 18/11 (Relatórios, Estudo de mercado, Fotos e vídeos: antes e depois), no lugar do texto antigo do card ("Fotos antes, Fotos depois, Estudos, Documentos") | Rodrigo |
 
 ---
 
@@ -493,3 +532,4 @@ Os cards foram escritos antes do retorno da Camila. Ainda falta aplicar no quadr
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 13/11/2026 | [Design inicial](superpowers/specs/2026-11-13-portal-fotos-pdv-design.md) e criação dos 18 cards                                                   |
 | 18/11/2026 | Documentação completa do projeto. Incorpora o retorno da Camila: o fluxo de hoje com WhatsApp e e-mail, e o envio de fotos e vídeos pelo associado |
+| 01/12/2026 | Card #7: cadastro de associados e lojas em `/admin/associados`, com várias lojas por associado e a regra de que o desativado não recebe código     |

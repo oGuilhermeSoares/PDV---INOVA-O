@@ -18,6 +18,11 @@ import {
   type ArquivoEscolhido,
   type ArquivoNaFila,
 } from "@/lib/envio";
+import {
+  ACCEPT as ACCEPT_DO_SERVIDOR,
+  EXTENSOES_ACEITAS,
+} from "@/lib/envios/nome-de-envio";
+import { ACCEPT } from "@/lib/envio";
 import { montarSecoes } from "@/lib/loja";
 
 const escolhido = (
@@ -293,5 +298,15 @@ describe("progressoDoEnvio", () => {
       naFila("x.pdf", "recusado"),
     ];
     expect(progressoDoEnvio(fila)).toBe("2 de 13 enviados");
+  });
+});
+
+describe("uma fonte só para os tipos aceitos", () => {
+  test("a tela usa o mesmo accept e as mesmas extensões do servidor", () => {
+    expect(ACCEPT).toBe(ACCEPT_DO_SERVIDOR);
+    for (const ext of EXTENSOES_ACEITAS) {
+      expect(motivoDaRecusa({ nome: `a.${ext}`, tamanho: 10 })).toBeNull();
+    }
+    expect(motivoDaRecusa({ nome: "a.exe", tamanho: 10 })).toBe("tipo");
   });
 });
