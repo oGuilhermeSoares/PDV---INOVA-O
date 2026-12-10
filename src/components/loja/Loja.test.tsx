@@ -56,13 +56,31 @@ describe("ItemDeArquivo", () => {
       <ItemDeArquivo
         arquivo={{
           ...arquivo("BRICK 2004 - PRODUTOS.xlsx"),
-          url: "/arquivos/brick.xlsx",
+          id: "01BRICK",
+          url: "https://sharepoint.example/brick.xlsx?tempauth=SEGREDO",
         }}
       />,
     );
     expect(html).toContain(">Baixar<");
     expect(html).toContain('download=""');
-    expect(html).toContain('href="/arquivos/brick.xlsx"');
+    expect(html).toContain('href="/arquivos/01BRICK/baixar"');
+    expect(html).not.toContain("sharepoint");
+    expect(html).not.toContain("SEGREDO");
+  });
+
+  test("o PDF com url abre pela rota protegida, nunca pelo SharePoint", () => {
+    const html = renderizar(
+      <ItemDeArquivo
+        arquivo={{
+          ...arquivo("Relatório.pdf"),
+          id: "01PDF",
+          url: "https://sharepoint.example/rel.pdf?tempauth=SEGREDO",
+        }}
+      />,
+    );
+    expect(html).toContain('href="/arquivos/01PDF/ver"');
+    expect(html).not.toContain("sharepoint");
+    expect(html).not.toContain("SEGREDO");
   });
 
   test("sem o arquivo de verdade (prévia), não baixa a página", () => {
@@ -111,6 +129,25 @@ describe("GradeDeFotos", () => {
       "Ver todas",
     );
   });
+
+  test("com url, as miniaturas vêm da rota protegida", () => {
+    const protegidas = fotos(2).map((f, i) => ({
+      ...f,
+      id: `01FOTO${i}`,
+      url: `https://sharepoint.example/${i}.jpeg?tempauth=SEGREDO`,
+    }));
+    const html = renderizar(<GradeDeFotos arquivos={protegidas} />);
+    expect(html).toContain('src="/arquivos/01FOTO0/miniatura?tamanho=media"');
+    expect(html).toContain('src="/arquivos/01FOTO1/miniatura?tamanho=media"');
+    expect(html).not.toContain("sharepoint");
+    expect(html).not.toContain("SEGREDO");
+  });
+
+  test("sem url, não tem imagem nenhuma nem endereço de /arquivos", () => {
+    const html = renderizar(<GradeDeFotos arquivos={fotos(2)} />);
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("/arquivos/");
+  });
 });
 
 describe("Visualizador", () => {
@@ -128,5 +165,57 @@ describe("Visualizador", () => {
       expect(html).toContain(`aria-label="${nome}"`);
     }
     expect(html).toContain("1 de 16");
+  });
+
+  test("com url, a foto e o vídeo abrem pela rota protegida", () => {
+    const arquivos = [
+      {
+        ...arquivo("Foto.jpeg"),
+        id: "01FOTO",
+        url: "https://sharepoint.example/foto.jpeg?tempauth=SEGREDO",
+      },
+      {
+        ...arquivo("Video.mp4"),
+        id: "01VIDEO",
+        url: "https://sharepoint.example/video.mp4?tempauth=SEGREDO",
+      },
+    ];
+    const abrir = (indice: number) =>
+      renderizar(
+        <Visualizador
+          arquivos={arquivos}
+          indice={indice}
+          aberto={false}
+          aoMudar={() => {}}
+          aoFechar={() => {}}
+        />,
+      );
+    const foto = abrir(0);
+    const video = abrir(1);
+    expect(foto).toContain('src="/arquivos/01FOTO/ver"');
+    expect(video).toContain('src="/arquivos/01VIDEO/ver"');
+    for (const html of [foto, video]) {
+      expect(html).not.toContain("sharepoint");
+      expect(html).not.toContain("SEGREDO");
+    }
+  });
+
+  test("sem url, volta ao aviso: nem <img> nem <video>, nada de /arquivos", () => {
+    const abrir = (indice: number) =>
+      renderizar(
+        <Visualizador
+          arquivos={[arquivo("Foto.jpeg"), arquivo("Video.mp4")]}
+          indice={indice}
+          aberto={false}
+          aoMudar={() => {}}
+          aoFechar={() => {}}
+        />,
+      );
+    for (const html of [abrir(0), abrir(1)]) {
+      expect(html).toContain("Este arquivo ainda não está disponível.");
+      expect(html).not.toContain("<img");
+      expect(html).not.toContain("<video");
+      expect(html).not.toContain("/arquivos/");
+    }
   });
 });

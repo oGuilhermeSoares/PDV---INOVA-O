@@ -157,6 +157,8 @@ Esboço da tela no celular:
 - Vídeos tocam no navegador e PDFs abrem no navegador. Planilhas são baixadas.
 - O seletor no topo aparece quando o associado tem mais de uma loja.
 
+Cada arquivo abre, baixa ou mostra a miniatura por uma rota do portal (`/arquivos/[itemId]/ver`, `/baixar` e `/miniatura`), que confere a permissão antes de entregar. Essas rotas estão escritas e testadas com dublês; falta ligar o Graph, o vínculo das pastas e o login (cards #4, #5/#8 e #6/#10). Veja [docs/cards/12-acesso-protegido-arquivos.md](cards/12-acesso-protegido-arquivos.md).
+
 ### 6.3 O associado envia fotos e vídeos
 
 1. Toca em **Enviar fotos e vídeos**. No celular, isso abre a galeria ou a câmera.
@@ -180,6 +182,8 @@ A tela já está desenhada, com o envio simulado, em `/previa/envio` (guia em [d
 3. Confere a **prévia**, que mostra exatamente o que o associado vai ver.
 4. Para muitas lojas de uma vez, a equipe pode importar uma planilha (card #15), como descrito a seguir.
 
+**Cadastro de associados e lojas (card #7).** As telas ficam em `/admin/associados` (lista com busca), `/admin/associados/novo` e `/admin/associados/[id]`. Um associado tem nome, um ou mais e-mails e uma ou mais lojas, cada uma com CNPJ (único no portal, também o alfanumérico), razão social, nome fantasia e cidade. O CNPJ de uma loja não muda; o CNPJ inválido ou já usado é recusado, e a mensagem cita a loja e o associado que já o usam. A equipe pode **desativar** um associado (os dados ficam guardados) e reativá-lo depois. As regras ficam em `src/lib/cadastro/`, e o guia completo, em [docs/cards/7-cadastro-associados-lojas.md](cards/7-cadastro-associados-lojas.md). Até os cards #5 (banco) e #6 (sessão do admin), as ações respondem que o cadastro ainda não está disponível, e as telas aparecem na `/previa`.
+
 #### Importar associados por planilha (card #15)
 
 A tela fica em `/admin/importar`. Ela já está desenhada, com dados de exemplo, no grupo "Admin" da `/previa` (guia em [docs/design-system/componentes/ImportacaoDeAssociados.md](design-system/componentes/ImportacaoDeAssociados.md)).
@@ -199,8 +203,6 @@ Regras da importação:
 - **Segurança:** o arquivo é lido só no servidor. O `.xlsx` passa por uma checagem contra zip bomb antes da biblioteca (soma dos tamanhos descompactados abaixo de 20 MB, zip "canônico", com as entradas locais iguais ao diretório central, e endereço das células dentro de 100 000 linhas, 16 384 colunas e 2 milhões de células), fórmulas valem pelo valor e o CNPJ que o Excel transformou em número é recuperado. A confirmação refaz a análise e só grava se a prévia continuar a mesma; se a planilha, uma pasta ou o cadastro mudou, nada é gravado e a tela mostra a prévia nova. Os logs nunca levam CNPJ, e-mail nem nome.
 - **Atualizar a `read-excel-file`:** a versão está fixada em `9.3.20` no `package.json`, de propósito. A checagem de `src/lib/importacao/verificar-zip.ts` depende de como a biblioteca percorre o zip (cabeçalhos locais em sequência, sem olhar o diretório central, e a alocação pelo tamanho declarado). Ao subir a versão, rode `npx vitest run src/lib/importacao` (os testes de `ler-xlsx-ataques.test.ts` reproduzem os ataques) e releia o `verificar-zip.ts` contra o código novo da biblioteca antes de aprovar.
 - **Pendências:** a lista de pastas (card #4), o cadastro e a gravação (cards #5, #7 e #8), a sessão do admin (card #6) e o limite de taxa (card #10) ainda não existem. Até lá, a tela responde "a importação ainda não está disponível". Os detalhes (motivos de erro, impressão, contratos e decisões) estão em [docs/cards/15-importar-associados-planilha.md](cards/15-importar-associados-planilha.md).
-
-**Cadastro de associados e lojas (card #7).** As telas ficam em `/admin/associados` (lista com busca), `/admin/associados/novo` e `/admin/associados/[id]`. Um associado tem nome, um ou mais e-mails e uma ou mais lojas, cada uma com CNPJ (único no portal, também o alfanumérico), razão social, nome fantasia e cidade. O CNPJ de uma loja não muda; o CNPJ inválido ou já usado é recusado, e a mensagem cita a loja e o associado que já o usam. A equipe pode **desativar** um associado (os dados ficam guardados) e reativá-lo depois. As regras ficam em `src/lib/cadastro/`, e o guia completo, em [docs/cards/7-cadastro-associados-lojas.md](cards/7-cadastro-associados-lojas.md). Até os cards #5 (banco) e #6 (sessão do admin), as ações respondem que o cadastro ainda não está disponível, e as telas aparecem na `/previa`.
 
 ---
 
@@ -321,6 +323,9 @@ sequenceDiagram
 
 - Cada pedido de arquivo passa por uma rota do portal. Ela confere a sessão e se o arquivo está **dentro de uma pasta ligada àquele associado**. Só então redireciona para um link curto do SharePoint.
 - Nenhum link do SharePoint vai para a página sem essa checagem.
+- A checagem compara ids e drive, nunca nomes ou caminhos, e falha fechada: qualquer dúvida nega. Arquivo de outro associado, em `Interno`, apagado ou que não existe recebe a mesma resposta (404), para não revelar o que existe. O setor vê tudo o que está dentro da pasta das lojas, inclusive `Interno`.
+- Sem sessão, quem clicou no link vai para o login e volta ao arquivo depois; uma imagem ou vídeo da página recebe 401. O endereço de volta só aceita as rotas de ver e baixar do portal.
+- O redirecionamento não fica em cache e não manda a página de origem ao SharePoint. A miniatura passa pelo portal, só como imagem (JPEG, PNG, WebP ou GIF), com até 2 MiB e 8 segundos.
 
 **Enviar arquivos**
 
