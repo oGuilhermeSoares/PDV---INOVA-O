@@ -455,7 +455,7 @@ Cada tarefa é um card no [quadro PDV - INOVAÇÃO](https://github.com/users/oGu
 | #15 | Importar associados por planilha      | A fazer             | Média      | Médio   | —                  |
 | #16 | Registro de acessos                   | Em andamento        | Média      | Pequeno | —                  |
 | #17 | Baixar tudo em .zip                   | A fazer             | Média      | Médio   | —                  |
-| #18 | Aviso automático de arquivo novo      | A fazer             | Baixa      | Grande  | —                  |
+| #18 | Aviso automático de arquivo novo      | Em andamento        | Baixa      | Grande  | —                  |
 
 **Prioridade:** Alta é o que precisa para o portal entrar no ar, Média vem logo depois do lançamento e Baixa é melhoria futura.
 **Tamanho:** Muito pequeno leva algumas horas, Pequeno cerca de 1 dia, Médio de 2 a 3 dias, Grande cerca de 1 semana, e Muito grande mais que isso.

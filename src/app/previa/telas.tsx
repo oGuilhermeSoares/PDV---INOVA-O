@@ -31,6 +31,7 @@ import {
   type MomentoDaImportacao,
 } from "./ImportacaoDaPrevia";
 import { TELAS_DE_ENVIOS } from "./telas-de-envios";
+import { TELAS_DE_AVISO_AUTOMATICO } from "./telas-de-aviso-automatico";
 
 const EMAIL = "jo***@gmail.com";
 
@@ -415,6 +416,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
   },
   ...TELAS_DE_ACESSOS,
   ...TELAS_DE_CONTA_DESATIVADA,
+  ...TELAS_DE_AVISO_AUTOMATICO,
 };
 
 /** O item da prévia, ou nada. Ignora chaves herdadas, como "constructor". */

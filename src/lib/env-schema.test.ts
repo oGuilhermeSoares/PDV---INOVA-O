@@ -112,6 +112,90 @@ describe("envSchema", () => {
     expect(com("0123456789abcdef".repeat(4))).toBe(true);
   });
 
+  test("as variáveis do aviso automático são opcionais", () => {
+    const resultado = envSchema.safeParse(minimo);
+    expect(resultado.success).toBe(true);
+    if (resultado.success) {
+      expect(resultado.data.AVISO_AUTOMATICO_DESTINO).toBeUndefined();
+      expect(resultado.data.AVISO_AUTOMATICO_SILENCIO_MINUTOS).toBeUndefined();
+      expect(
+        resultado.data.AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS,
+      ).toBeUndefined();
+    }
+  });
+
+  test("AVISO_AUTOMATICO_DESTINO aceita só associado, equipe ou desligado", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({ ...minimo, AVISO_AUTOMATICO_DESTINO: valor })
+        .success;
+    for (const ok of ["associado", "equipe", "desligado"]) {
+      expect(com(ok), ok).toBe(true);
+    }
+    for (const ruim of ["Equipe", "todos", "ligado", "1"]) {
+      expect(com(ruim), ruim).toBe(false);
+    }
+    expect(com("")).toBe(true);
+  });
+
+  test("AVISO_AUTOMATICO_SILENCIO_MINUTOS é um inteiro de 5 a 1440", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({
+        ...minimo,
+        AVISO_AUTOMATICO_SILENCIO_MINUTOS: valor,
+      });
+    const ok = com("60");
+    expect(ok.success && ok.data.AVISO_AUTOMATICO_SILENCIO_MINUTOS).toBe(60);
+    expect(com("5").success).toBe(true);
+    expect(com("1440").success).toBe(true);
+    for (const ruim of ["4", "1441", "0", "-5", "1.5", "uma hora"]) {
+      expect(com(ruim).success, ruim).toBe(false);
+    }
+  });
+
+  test("AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS é um inteiro de 60 a 2880", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({
+        ...minimo,
+        AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS: valor,
+      });
+    const ok = com("480");
+    expect(ok.success && ok.data.AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS).toBe(
+      480,
+    );
+    expect(com("60").success).toBe(true);
+    expect(com("2880").success).toBe(true);
+    for (const ruim of ["59", "2881", "-60", "90.5", "oito horas"]) {
+      expect(com(ruim).success, ruim).toBe(false);
+    }
+  });
+
+  test("as variáveis de minutos só aceitam inteiro decimal", () => {
+    const com = (chave: string, valor: string) =>
+      envSchema.safeParse({ ...minimo, [chave]: valor }).success;
+    for (const ruim of ["1e3", "0x3C", "6e1", "+60", " 6 0", "60.0"]) {
+      expect(com("AVISO_AUTOMATICO_SILENCIO_MINUTOS", ruim), ruim).toBe(false);
+    }
+    for (const ruim of ["1e3", "0x78", "+480", "480.0"]) {
+      expect(com("AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS", ruim), ruim).toBe(
+        false,
+      );
+    }
+  });
+
+  test("variável do aviso só com espaços conta como ausente", () => {
+    for (const chave of [
+      "AVISO_AUTOMATICO_DESTINO",
+      "AVISO_AUTOMATICO_SILENCIO_MINUTOS",
+      "AVISO_AUTOMATICO_ESPERA_MAXIMA_MINUTOS",
+    ]) {
+      const r = envSchema.safeParse({ ...minimo, [chave]: "   " });
+      expect(r.success, chave).toBe(true);
+      expect(
+        (r.success && (r.data as Record<string, unknown>)[chave]) ?? undefined,
+      ).toBeUndefined();
+    }
+  });
+
   test(".env.example tem exatamente as chaves do schema", () => {
     const exemplo = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     const chavesExemplo = exemplo

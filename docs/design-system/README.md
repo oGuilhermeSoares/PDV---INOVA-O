@@ -154,6 +154,7 @@ Cada guia diz quando usar o componente e o que passar a ele.
 - **Registro de acessos:** [HistoricoDeAcessos e UltimoAcesso](componentes/HistoricoDeAcessos.md), o histórico e a coluna "Último acesso" do admin.
 - **Envio de fotos e vídeos:** [UltimosEnvios](componentes/UltimosEnvios.md) (a lista do admin) e [TelaDeEnvio](componentes/TelaDeEnvio.md), com os dois passos, a linha de cada arquivo, a barra de progresso, o cartão de sucesso e a confirmação de saída no meio do envio.
 - **Importação de associados (admin):** [ImportacaoDeAssociados](componentes/ImportacaoDeAssociados.md), com os três passos (enviar, revisar e concluir), a prévia por linha e o resumo do que foi gravado.
+- **Aviso automático:** [InterruptorDoAviso](componentes/InterruptorDoAviso.md), o interruptor por associado no admin.
 
 ## De onde veio
 
