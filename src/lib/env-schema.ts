@@ -41,6 +41,22 @@ export const envSchema = z.object({
 
   // Caixa do setor que envia os e-mails (card #9)
   EMAIL_REMETENTE: opcional(z.email("precisa ser um e-mail")),
+
+  // Registro de acessos (card #16)
+  REGISTRO_ACESSOS_MESES: opcional(
+    z.coerce
+      .number()
+      .int("precisa ser um número inteiro")
+      .min(1, "precisa ser de 1 a 60 meses")
+      .max(60, "precisa ser de 1 a 60 meses"),
+  ),
+  CRON_SECRET: opcional(
+    z
+      .string()
+      .trim()
+      .min(32, "precisa ter pelo menos 32 caracteres")
+      .regex(/^\S+$/, "não pode ter espaços"),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;
