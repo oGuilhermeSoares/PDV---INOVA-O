@@ -1,4 +1,5 @@
 import type { TipoDeArquivo } from "@/components/ui/ArquivoIcon";
+import { ehInterno } from "@/lib/acesso-a-arquivos/interno";
 
 // Regras da tela da loja do associado, sem depender do SharePoint: o card #11
 // lê as pastas pelo Graph e passa por aqui. A ordem e os nomes seguem a
@@ -11,6 +12,8 @@ export type ArquivoDaLoja = {
   atualizadoEm: string;
   /** Rota protegida do arquivo (card #12). Sem ela, a tela mostra o bloco. */
   url?: string;
+  /** Tamanho em bytes, quando o Graph informa. Serve ao limite do zip (#17). */
+  tamanho?: number;
 };
 
 /** Uma pasta da loja no SharePoint. `nome` vazio é a raiz da pasta da loja. */
@@ -22,6 +25,8 @@ export type SecaoDaLoja = {
   tipo: "documentos" | "fotos";
   /** O que dizer quando a seção não tem arquivos. */
   vazia: string;
+  /** Nome curto da pasta dentro do .zip (card #17). Sem ele, vale o título. */
+  nomeNoZip?: string;
   arquivos: ArquivoDaLoja[];
 };
 
@@ -31,6 +36,7 @@ const CONHECIDAS: Record<string, Regra> = {
   "": {
     id: "relatorios",
     titulo: "Relatórios",
+    nomeNoZip: "Relatórios",
     tipo: "documentos",
     vazia: "O relatório da assessoria aparece aqui depois da visita da equipe.",
     ordem: 0,
@@ -38,6 +44,7 @@ const CONHECIDAS: Record<string, Regra> = {
   estudos: {
     id: "estudo",
     titulo: "Estudo de mercado",
+    nomeNoZip: "Estudo de mercado",
     tipo: "documentos",
     vazia: "Os estudos de mercado da sua loja aparecem aqui.",
     ordem: 1,
@@ -45,6 +52,7 @@ const CONHECIDAS: Record<string, Regra> = {
   "fotos antes": {
     id: "antes",
     titulo: "Fotos e vídeos: antes",
+    nomeNoZip: "Fotos antes",
     tipo: "fotos",
     vazia: "As fotos e os vídeos de antes da assessoria aparecem aqui.",
     ordem: 2,
@@ -52,14 +60,47 @@ const CONHECIDAS: Record<string, Regra> = {
   "fotos depois": {
     id: "depois",
     titulo: "Fotos e vídeos: depois",
+    nomeNoZip: "Fotos depois",
     tipo: "fotos",
     vazia: "As fotos e os vídeos de depois da assessoria aparecem aqui.",
     ordem: 3,
   },
 };
 
-// Rascunhos da equipe (proposta da documentação, seção 7): nunca aparecem.
-const ESCONDIDAS = new Set(["interno"]);
+// Rascunhos da equipe (documentação, seção 7). A tela usa `ehInterno` (mesmo
+// critério do acesso protegido); a constante fica porque o card #17 a usa em
+// `formatoDeIdDeSecaoValido`.
+export const ESCONDIDAS = new Set(["interno"]);
+
+// Outros nomes que as equipes usam para as seções conhecidas, já na forma de
+// `chaveDeSecao`. A comparação é por igualdade: "fotos antes 2" não casa.
+const APELIDOS: Record<string, string> = {
+  relatorio: "",
+  relatorios: "",
+  estudo: "estudos",
+  "estudo de mercado": "estudos",
+  antes: "fotos antes",
+  depois: "fotos depois",
+};
+
+/** Os ids das seções que sempre existem, para validar o que vem na URL. */
+export const IDS_DAS_SECOES_CONHECIDAS: readonly string[] = Object.values(
+  CONHECIDAS,
+).map((regra) => regra.id);
+
+/**
+ * O id de seção tem um formato aceitável? É só o formato: se a seção existe
+ * ou não, quem decide é a busca em `montarSecoes`. "interno" passa de
+ * propósito, para a pasta escondida dar 404 e não 400.
+ */
+export function formatoDeIdDeSecaoValido(id: string): boolean {
+  return (
+    id.length <= 300 &&
+    (IDS_DAS_SECOES_CONHECIDAS.includes(id) ||
+      ESCONDIDAS.has(id) ||
+      /^pasta-[a-z0-9-]+$/.test(id))
+  );
+}
 
 /** Sem maiúsculas, acentos nem espaços nas pontas: "Fotos Depois" = "fotos depois". */
 export function chave(nome: string): string {
@@ -75,11 +116,14 @@ export function montarSecoes(pastas: PastaDaLoja[]): SecaoDaLoja[] {
   const porChave = new Map<string, Regra & { arquivos: ArquivoDaLoja[] }>();
 
   for (const pasta of pastas) {
-    const k = chave(pasta.nome);
-    if (ESCONDIDAS.has(k)) continue;
-    const regra: Regra = CONHECIDAS[k] ?? {
+    // Rascunhos da equipe (documentação, seção 7): nunca aparecem. O mesmo
+    // critério da checagem de acesso (card #12).
+    if (ehInterno(pasta.nome)) continue;
+    const k = chaveDaPasta(pasta.nome);
+    const regra: Regra = (Object.hasOwn(CONHECIDAS, k) && CONHECIDAS[k]) || {
       id: `pasta-${k.replace(/[^a-z0-9]+/g, "-")}`,
       titulo: pasta.nome.trim(),
+      nomeNoZip: pasta.nome.trim(),
       tipo: "documentos",
       vazia: "Esta pasta ainda está vazia.",
       ordem: 10,
@@ -93,9 +137,10 @@ export function montarSecoes(pastas: PastaDaLoja[]): SecaoDaLoja[] {
     .sort(
       (a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, "pt-BR"),
     )
-    .map(({ id, titulo, tipo, vazia, arquivos }) => ({
+    .map(({ id, titulo, nomeNoZip, tipo, vazia, arquivos }) => ({
       id,
       titulo,
+      nomeNoZip,
       tipo,
       vazia,
       arquivos,
@@ -154,4 +199,82 @@ export function posicao(indice: number, total: number): string {
  */
 export function nomeDaLoja(nome: string): string {
   return nome.replaceAll(" - ", "\u00a0- ");
+}
+
+// Card #11: classificação por nome, leitura das pastas e exibição dos arquivos.
+
+/**
+ * A chave de comparação de uma pasta com as seções conhecidas: sem acentos,
+ * caixa, caracteres invisíveis nem pontuação, com os espaços juntados.
+ * "Fotos_antes", "fotos-antes" e "FOTOS  ANTES" dão "fotos antes".
+ */
+function chaveDeSecao(nome: string): string {
+  return nome
+    .normalize("NFKD")
+    .replace(/[\p{Diacritic}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** "" é a raiz; um nome só de pontuação não é a raiz, é uma pasta própria. */
+function chaveDaPasta(nome: string): string {
+  if (chave(nome) === "") return "";
+  const c = chaveDeSecao(nome);
+  if (c === "") return `pasta ${nome.trim().toLowerCase()}`;
+  return Object.hasOwn(APELIDOS, c) ? APELIDOS[c] : c;
+}
+
+export type ModoDeExibicao =
+  "foto-no-navegador" | "foto-convertida" | "video" | "pdf" | "baixar";
+
+const FOTOS_NO_NAVEGADOR = ["jpg", "jpeg", "png", "webp", "gif"];
+const FOTOS_CONVERTIDAS = ["heic", "heif"];
+const VIDEOS = ["mp4", "mov", "m4v", "webm", "avi", "3gp"];
+
+/**
+ * Como mostrar o arquivo: foto que o navegador entende vai por `/ver`; HEIC e
+ * HEIF usam a miniatura grande (JPEG gerado pelo Graph); vídeo toca em
+ * `<video>`; PDF abre em outra aba; o resto é baixado.
+ */
+export function modoDeExibicao(nome: string): ModoDeExibicao {
+  const ponto = nome.lastIndexOf(".");
+  if (ponto < 0) return "baixar";
+  const extensao = nome.slice(ponto + 1).toLowerCase();
+  if (FOTOS_NO_NAVEGADOR.includes(extensao)) return "foto-no-navegador";
+  if (FOTOS_CONVERTIDAS.includes(extensao)) return "foto-convertida";
+  if (VIDEOS.includes(extensao)) return "video";
+  if (extensao === "pdf") return "pdf";
+  return "baixar";
+}
+
+/** Foto ou vídeo: o que entra na grade e no visualizador. */
+export function ehMidia(nome: string): boolean {
+  const modo = modoDeExibicao(nome);
+  return (
+    modo === "foto-no-navegador" ||
+    modo === "foto-convertida" ||
+    modo === "video"
+  );
+}
+
+/** A tecla do visualizador: seta para a direita avança, para a esquerda volta. */
+export function passoDaTecla(tecla: string): 1 | -1 | null {
+  if (tecla === "ArrowRight") return 1;
+  if (tecla === "ArrowLeft") return -1;
+  return null;
+}
+
+/**
+ * O arraste do dedo: só conta se andou `minimo` px ou mais e mais na
+ * horizontal que na vertical. Para a esquerda avança.
+ */
+export function passoDoArraste(
+  dx: number,
+  dy: number,
+  minimo = 50,
+): 1 | -1 | null {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+  if (Math.abs(dx) < minimo || Math.abs(dx) <= Math.abs(dy)) return null;
+  return dx < 0 ? 1 : -1;
 }
