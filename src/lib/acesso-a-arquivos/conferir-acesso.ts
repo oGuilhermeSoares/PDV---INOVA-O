@@ -33,6 +33,10 @@ export type ResultadoDoAcesso =
       tipo: "permitido";
       itemId: string;
       driveId: string;
+      /** Quem pediu (o registro de acessos, card #16, só conta o associado). */
+      sessao: Sessao;
+      /** O nome do arquivo, para o registro de acessos. */
+      nome: string;
       /** Segredo: só a rota usa, para o 302. */
       downloadUrl: string | undefined;
     }
@@ -182,6 +186,8 @@ export async function conferirAcessoAoItem(
     tipo: "permitido",
     itemId,
     driveId,
+    sessao,
+    nome: item.nome,
     downloadUrl: item.downloadUrl,
   };
 }

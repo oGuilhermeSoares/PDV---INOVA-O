@@ -17,6 +17,7 @@ import {
   secoesDaFarmaciaGeral,
   secoesDaJumalti,
 } from "./dados-de-exemplo";
+import { TELAS_DE_ACESSOS } from "./telas-de-acessos";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
 
 const EMAIL = "jo***@gmail.com";
@@ -278,6 +279,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       aviso: { tom: "erro", texto: MENSAGENS.equipeForaDoDominio },
     }),
   },
+  ...TELAS_DE_ACESSOS,
 };
 
 /** O item da prévia, ou nada. Ignora chaves herdadas, como "constructor". */

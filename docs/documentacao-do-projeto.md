@@ -335,6 +335,8 @@ O banco guarda **cadastros e registros, nunca arquivos**.
 | `EnvioAssociado` | Arquivos enviados pelo associado: loja, seção, nome, tamanho, ID no SharePoint e data                                                          |
 | `AvisoEnviado`   | E-mails "material novo" enviados ao associado: quem enviou e quando                                                                            |
 
+O registro de acessos (card #16) guarda o login (CNPJ usado) e cada arquivo aberto ou baixado, sem IP nem user-agent, e a equipe vê o último acesso e o histórico de cada associado. Os registros com mais de 12 meses (`REGISTRO_ACESSOS_MESES`) são apagados por uma rota de cron protegida por `CRON_SECRET`. O código já está escrito, com dublês; falta o banco (#5; sugestão de duas tabelas, `AcessoLogin` e `AcessoArquivo`), o login do associado (#10) e o zip (#17). Veja [docs/cards/16-registro-de-acessos.md](cards/16-registro-de-acessos.md).
+
 O banco começa local no desenvolvimento. Postgres ou MySQL é decidido junto com a hospedagem, e o código não usa recurso exclusivo de nenhum dos dois.
 
 ---
@@ -421,7 +423,7 @@ Cada tarefa é um card no [quadro PDV - INOVAÇÃO](https://github.com/users/oGu
 | #13 | Publicar o portal                     | A fazer             | Alta       | Médio   | —                  |
 | #14 | Botão "avisar associado"              | A fazer             | Média      | Pequeno | —                  |
 | #15 | Importar associados por planilha      | A fazer             | Média      | Médio   | —                  |
-| #16 | Registro de acessos                   | A fazer             | Média      | Pequeno | —                  |
+| #16 | Registro de acessos                   | Em andamento        | Média      | Pequeno | —                  |
 | #17 | Baixar tudo em .zip                   | A fazer             | Média      | Médio   | —                  |
 | #18 | Aviso automático de arquivo novo      | A fazer             | Baixa      | Grande  | —                  |
 

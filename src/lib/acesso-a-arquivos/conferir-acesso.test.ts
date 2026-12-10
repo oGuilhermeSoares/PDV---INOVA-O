@@ -457,6 +457,26 @@ describe("conferirAcessoAoItem: admin", () => {
     expect(r).toMatchObject({ tipo: "negado", motivo: "fora-das-pastas" });
   });
 
+  test("o resultado permitido traz a sessão e o nome do arquivo", async () => {
+    const { deps } = criarCenarioDeAcesso();
+    const associado = await conferirAcessoAoItem(
+      deps,
+      req("associado:assoc-a"),
+      "a-relatorio",
+    );
+    expect(associado).toMatchObject({
+      tipo: "permitido",
+      sessao: { tipo: "associado", associadoId: "assoc-a" },
+      nome: "Relatório.pdf",
+    });
+    const admin = await conferirAcessoAoItem(deps, req("admin"), "a-foto");
+    expect(admin).toMatchObject({
+      tipo: "permitido",
+      sessao: { tipo: "admin" },
+      nome: "Foto.jpg",
+    });
+  });
+
   test("o link do Graph vai só no resultado permitido", async () => {
     const { deps } = criarCenarioDeAcesso();
     const ok = await conferirAcessoAoItem(deps, req("admin"), "a-relatorio");

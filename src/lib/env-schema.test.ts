@@ -50,6 +50,46 @@ describe("envSchema", () => {
     expect(resultado.success).toBe(false);
   });
 
+  test("REGISTRO_ACESSOS_MESES e CRON_SECRET são opcionais", () => {
+    const resultado = envSchema.safeParse(minimo);
+    expect(resultado.success).toBe(true);
+    if (resultado.success) {
+      expect(resultado.data.REGISTRO_ACESSOS_MESES).toBeUndefined();
+      expect(resultado.data.CRON_SECRET).toBeUndefined();
+    }
+  });
+
+  test("REGISTRO_ACESSOS_MESES vira número de 1 a 60", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({ ...minimo, REGISTRO_ACESSOS_MESES: valor });
+    const ok = com("12");
+    expect(ok.success && ok.data.REGISTRO_ACESSOS_MESES).toBe(12);
+    expect(com("1").success).toBe(true);
+    expect(com("60").success).toBe(true);
+    for (const ruim of ["0", "61", "-1", "1.5", "doze"]) {
+      expect(com(ruim).success, ruim).toBe(false);
+    }
+  });
+
+  test("REGISTRO_ACESSOS_MESES vazio conta como ausente", () => {
+    const resultado = envSchema.safeParse({
+      ...minimo,
+      REGISTRO_ACESSOS_MESES: "",
+    });
+    expect(resultado.success).toBe(true);
+  });
+
+  test("CRON_SECRET exige 32 caracteres ou mais, sem espaço", () => {
+    const com = (valor: string) =>
+      envSchema.safeParse({ ...minimo, CRON_SECRET: valor }).success;
+    expect(com("curto")).toBe(false);
+    expect(com("x".repeat(16))).toBe(false);
+    expect(com("x".repeat(31))).toBe(false);
+    expect(com(`${"a".repeat(20)} ${"b".repeat(20)}`)).toBe(false);
+    expect(com("a".repeat(32))).toBe(true);
+    expect(com("0123456789abcdef".repeat(4))).toBe(true);
+  });
+
   test(".env.example tem exatamente as chaves do schema", () => {
     const exemplo = readFileSync(join(process.cwd(), ".env.example"), "utf8");
     const chavesExemplo = exemplo

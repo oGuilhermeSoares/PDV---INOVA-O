@@ -1,6 +1,11 @@
 import "server-only";
 
-import { conferirAcessoAoItem } from "@/lib/acesso-a-arquivos/conferir-acesso";
+import { after } from "next/server";
+
+import {
+  conferirAcessoAoItem,
+  type ResultadoDoAcesso,
+} from "@/lib/acesso-a-arquivos/conferir-acesso";
 import { ehNavegacao, urlDeLogin } from "@/lib/acesso-a-arquivos/login";
 import {
   lerMiniatura,
@@ -10,6 +15,13 @@ import {
   DependenciasNaoConfiguradas,
   type DependenciasDeAcesso,
 } from "@/lib/acesso-a-arquivos/portas";
+import { criarGravadorDeAcessos } from "@/lib/registro-de-acessos/dependencias";
+import { nomeDoErro } from "@/lib/registro-de-acessos/nome-do-erro";
+import type {
+  AcaoSobreArquivo,
+  GravadorDeAcessos,
+} from "@/lib/registro-de-acessos/portas";
+import { registrarArquivoAberto } from "@/lib/registro-de-acessos/registrar";
 
 // A lógica das rotas GET /arquivos/[itemId]/{ver,baixar,miniatura}, separada
 // dos `route.ts` para os testes injetarem as dependências sem carregar o Graph.
@@ -87,24 +99,95 @@ function linkDoGraphValido(url: string | undefined): url is string {
   }
 }
 
-const nomeDoErro = (e: unknown): string =>
-  e instanceof Error ? e.name : typeof e;
+type Permitido = Extract<ResultadoDoAcesso, { tipo: "permitido" }>;
+
+/** Quanto a tarefa de registro espera o gravador antes de desistir. */
+export const TEMPO_DO_REGISTRO_MS = 3000;
+
+class TempoEsgotado extends Error {
+  constructor() {
+    super("O registro de acesso demorou demais.");
+    this.name = "TempoEsgotado";
+  }
+}
+
+export type OpcoesDoRegistro = {
+  /** O gravador do registro de acessos (card #16). Padrão: o de `dependencias.ts`. */
+  gravador?: () => GravadorDeAcessos | Promise<GravadorDeAcessos>;
+  /**
+   * Roda a tarefa depois da resposta. Padrão: `after` do Next, que mantém a
+   * função viva até a tarefa terminar sem segurar a resposta.
+   */
+  agendar?: (tarefa: () => Promise<void>) => void;
+};
 
 export function criarRotasDeArquivo(
   obterDependencias: () => DependenciasDeAcesso | Promise<DependenciasDeAcesso>,
   registrar: Registrar = registrarNoConsole,
+  opcoes: OpcoesDoRegistro = {},
 ) {
+  const obterGravador = opcoes.gravador ?? criarGravadorDeAcessos;
+  const agendar = opcoes.agendar ?? after;
+
+  /**
+   * Registra que o associado abriu ou baixou o arquivo (card #16). Só chega
+   * aqui no ramo permitido, e só conta o associado (o admin não entra no
+   * histórico). Não olha o `Range`: o 302 vai ao Graph, e quem pede `bytes=1-`
+   * baixa tudo do mesmo jeito; repetições caem na janela de 10 minutos do
+   * servidor. Nunca atrasa nem derruba a entrega: roda depois da resposta, com
+   * tempo limite, e qualquer falha (inclusive gravador não ligado) é só um log
+   * com o nome do erro.
+   */
+  function registrarAcesso(item: Permitido, acao: AcaoSobreArquivo): void {
+    if (item.sessao.tipo !== "associado") return;
+    const { associadoId } = item.sessao;
+    const tarefa = async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const gravador = await obterGravador();
+        const limite = new Promise<never>((_, rejeitar) => {
+          timer = setTimeout(
+            () => rejeitar(new TempoEsgotado()),
+            TEMPO_DO_REGISTRO_MS,
+          );
+        });
+        await Promise.race([
+          registrarArquivoAberto(
+            gravador,
+            { associadoId, itemId: item.itemId, nome: item.nome, acao },
+            {},
+            (linha) => console.warn(linha),
+          ),
+          limite,
+        ]);
+      } catch (e) {
+        // Gravador ainda não ligado (#5): entrega sem registrar, em silêncio.
+        if (e instanceof DependenciasNaoConfiguradas) return;
+        registrar({
+          evento: "registro-de-acesso-falhou",
+          tipo: "arquivo",
+          erro: nomeDoErro(e),
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    try {
+      agendar(tarefa);
+    } catch {
+      // Sem escopo de requisição (por exemplo, fora do servidor do Next): roda
+      // do mesmo jeito, sem esperar. A tarefa nunca rejeita.
+      void tarefa();
+    }
+  }
+
   /** Confere o acesso e, se permitido, chama `autorizado`. */
   function criarRota(
     acao: "ver" | "baixar" | "miniatura",
     autorizado: (
       deps: DependenciasDeAcesso,
       request: Request,
-      item: {
-        itemId: string;
-        driveId: string;
-        downloadUrl: string | undefined;
-      },
+      item: Permitido,
     ) => Promise<Response>,
   ): Rota {
     return async (request, contexto) => {
@@ -144,24 +227,24 @@ export function criarRotasDeArquivo(
   // TODO(#12): `ver` e `baixar` fazem o mesmo 302. O downloadUrl do Graph serve
   // como attachment; falta confirmar no tenant se o PDF abre no navegador ou
   // baixa. Se baixar, o plano B é um proxy de bytes inline só para PDF.
-  const levarAoArquivo: Parameters<typeof criarRota>[1] = async (
-    _deps,
-    _request,
-    item,
-  ) => {
-    if (!linkDoGraphValido(item.downloadUrl)) {
-      registrar({
-        evento: "erro",
-        itemId: item.itemId,
-        erro: "LinkDoGraphAusente",
-      });
-      return falhaDoGraph();
-    }
-    return redirecionar(item.downloadUrl);
-  };
+  const levarAoArquivo =
+    (acao: AcaoSobreArquivo): Parameters<typeof criarRota>[1] =>
+    async (_deps, request, item) => {
+      if (!linkDoGraphValido(item.downloadUrl)) {
+        registrar({
+          evento: "erro",
+          itemId: item.itemId,
+          erro: "LinkDoGraphAusente",
+        });
+        return falhaDoGraph();
+      }
+      // Só depois de validar o link: link inválido não é um acesso.
+      registrarAcesso(item, acao);
+      return redirecionar(item.downloadUrl);
+    };
 
-  const ver = criarRota("ver", levarAoArquivo);
-  const baixar = criarRota("baixar", levarAoArquivo);
+  const ver = criarRota("ver", levarAoArquivo("abriu"));
+  const baixar = criarRota("baixar", levarAoArquivo("baixou"));
 
   const miniatura: Rota = (request, contexto) => {
     // Um tamanho que não existe é erro de quem pediu, com ou sem permissão.
@@ -173,7 +256,7 @@ export function criarRotasDeArquivo(
         resposta({ erro: "Tamanho de miniatura inválido." }, 400),
       );
     }
-    return criarRota("miniatura", async (deps, _request, item) => {
+    return criarRota("miniatura", async (deps, request, item) => {
       const lida = await lerMiniatura(
         deps.armazenamento,
         item.driveId,
@@ -192,6 +275,9 @@ export function criarRotasDeArquivo(
           });
           return falhaDoGraph();
         case "ok":
+          // Só a miniatura grande conta como "abriu" (é a que o visualizador
+          // usa para HEIC); pequena e média são só a vitrine da loja.
+          if (tamanho === "large") registrarAcesso(item, "abriu");
           return new Response(lida.bytes as BodyInit, {
             status: 200,
             headers: {

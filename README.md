@@ -43,6 +43,8 @@ Cada arquivo da tela abre por uma rota do portal (card [#12](https://github.com/
 
 O botão "Enviar fotos e vídeos" leva à tela de envio (`src/components/envio`). Nela o associado escolhe a loja e se o material é de antes ou de depois, escolhe os arquivos e acompanha uma barra por arquivo. Por enquanto, o envio é simulado; o envio de verdade para o SharePoint é a segunda parte do card [#20](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/20).
 
+O portal registra quando o associado entra e que arquivo abre ou baixa (card [#16](https://github.com/oGuilhermeSoares/PDV---INOVA-O/issues/16)): as rotas do #12 gravam o acesso permitido do associado, sem atrasar a entrega, e a equipe vê o último acesso na lista e o histórico na tela do associado (`src/lib/registro-de-acessos`, `src/components/acessos`, ainda sem ligar à página). Uma rota de cron (`/api/cron/limpar-acessos`, protegida por `CRON_SECRET`) apaga o que passou de 12 meses. Falta o banco (#5), o `registrarLogin` do #10 e o zip do #17. Detalhes em [docs/cards/16-registro-de-acessos.md](docs/cards/16-registro-de-acessos.md).
+
 Para ver as telas de entrada, a tela da loja e a de envio em cada estado, e o catálogo de componentes, rode `npm run dev` e abra `/previa`. A prévia só existe no ambiente de desenvolvimento.
 
 ## Como trabalhar neste repositório
