@@ -1,5 +1,6 @@
 import "server-only";
 
+import { ehInterno } from "@/lib/acesso-a-arquivos/interno";
 import { itemIdValido } from "@/lib/acesso-a-arquivos/item-id";
 import { exigirAssociadoAtivo } from "@/lib/situacao-do-associado/exigir-ativo";
 import type {
@@ -51,22 +52,6 @@ export type ResultadoDoAcesso =
       itemId?: string;
       sessao?: Sessao["tipo"];
     };
-
-/**
- * Só letras e números, sem maiúsculas, acentos, caracteres invisíveis nem
- * formas de largura total: "Interno ", "Interno.", "_Interno", "Inter" +
- * U+200B + "no" e "Ｉｎｔｅｒｎｏ" = "interno". "Internos" e "Interno (2)"
- * continuam diferentes de "interno".
- */
-function chave(nome: string): string {
-  return nome
-    .normalize("NFKD")
-    .replace(/[\p{Diacritic}\p{Default_Ignorable_Code_Point}]/gu, "")
-    .replace(/[^\p{L}\p{N}]/gu, "")
-    .toLowerCase();
-}
-
-const ehInterno = (nome: string) => chave(nome) === "interno";
 
 type Veredito = "ok" | MotivoDaNegacao;
 
