@@ -18,6 +18,7 @@ import {
   secoesDaJumalti,
 } from "./dados-de-exemplo";
 import { EnvioDaPrevia } from "./EnvioDaPrevia";
+import { TELAS_DO_ADMIN } from "./telas-do-admin";
 import {
   ImportacaoDaPrevia,
   type MomentoDaImportacao,
@@ -286,6 +287,7 @@ export const TELAS: Record<string, ItemDaPrevia> = {
       aviso: { tom: "erro", texto: MENSAGENS.equipeForaDoDominio },
     }),
   },
+  ...TELAS_DO_ADMIN,
   "importar-enviar": {
     titulo: "Importar associados, enviar a planilha",
     grupo: "Admin",

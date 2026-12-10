@@ -1,6 +1,11 @@
 import type { ReactElement } from "react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
+// As telas do admin importam ações com `server-only`, que falha fora do servidor
+// do Next; nos testes, vira vazio.
+vi.mock("server-only", () => ({}));
+
+import { TELAS_DO_ADMIN } from "@/app/previa/telas-do-admin";
 import { TELAS } from "@/app/previa/telas";
 import { renderizar } from "@/testes/renderizar";
 
@@ -14,11 +19,11 @@ const CHAVES = [
   "importar-concluido",
 ];
 
-test("o grupo Admin da prévia tem as telas de importação", () => {
+test("o grupo Admin da prévia tem as telas de cadastro e as de importação", () => {
   const doGrupo = Object.entries(TELAS)
     .filter(([, item]) => item.grupo === "Admin")
     .map(([chave]) => chave);
-  expect(doGrupo).toEqual(CHAVES);
+  expect(doGrupo).toEqual([...Object.keys(TELAS_DO_ADMIN), ...CHAVES]);
 });
 
 test.each(CHAVES)("a tela %s desenha, com o título da página", (chave) => {

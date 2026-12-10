@@ -200,6 +200,8 @@ Regras da importação:
 - **Atualizar a `read-excel-file`:** a versão está fixada em `9.3.20` no `package.json`, de propósito. A checagem de `src/lib/importacao/verificar-zip.ts` depende de como a biblioteca percorre o zip (cabeçalhos locais em sequência, sem olhar o diretório central, e a alocação pelo tamanho declarado). Ao subir a versão, rode `npx vitest run src/lib/importacao` (os testes de `ler-xlsx-ataques.test.ts` reproduzem os ataques) e releia o `verificar-zip.ts` contra o código novo da biblioteca antes de aprovar.
 - **Pendências:** a lista de pastas (card #4), o cadastro e a gravação (cards #5, #7 e #8), a sessão do admin (card #6) e o limite de taxa (card #10) ainda não existem. Até lá, a tela responde "a importação ainda não está disponível". Os detalhes (motivos de erro, impressão, contratos e decisões) estão em [docs/cards/15-importar-associados-planilha.md](cards/15-importar-associados-planilha.md).
 
+**Cadastro de associados e lojas (card #7).** As telas ficam em `/admin/associados` (lista com busca), `/admin/associados/novo` e `/admin/associados/[id]`. Um associado tem nome, um ou mais e-mails e uma ou mais lojas, cada uma com CNPJ (único no portal, também o alfanumérico), razão social, nome fantasia e cidade. O CNPJ de uma loja não muda; o CNPJ inválido ou já usado é recusado, e a mensagem cita a loja e o associado que já o usam. A equipe pode **desativar** um associado (os dados ficam guardados) e reativá-lo depois. As regras ficam em `src/lib/cadastro/`, e o guia completo, em [docs/cards/7-cadastro-associados-lojas.md](cards/7-cadastro-associados-lojas.md). Até os cards #5 (banco) e #6 (sessão do admin), as ações respondem que o cadastro ainda não está disponível, e as telas aparecem na `/previa`.
+
 ---
 
 ## 7. Onde ficam os arquivos (SharePoint)
@@ -308,7 +310,7 @@ sequenceDiagram
 - O código vale **10 minutos** e aceita no máximo **5 tentativas**. Cada CNPJ pode pedir no máximo **3 códigos a cada 15 minutos**, e também há limite por IP.
 - No banco fica só o hash do código, e cada código vale uma vez.
 - A sessão dura 30 dias, e o associado pode sair a qualquer momento.
-- Se o CNPJ não estiver cadastrado ou o associado estiver desativado, nenhum e-mail é enviado.
+- Se o CNPJ não estiver cadastrado ou o associado estiver desativado, nenhum e-mail é enviado. A regra está em `destinatariosDoCodigo` (`src/lib/cadastro/acesso.ts`): o card #10 só envia para os e-mails que ela devolve, e a resposta a um associado desativado é igual à de um CNPJ desconhecido. Os cards #10 e #11 também conferem que o associado está ativo ao validar uma sessão que já existe.
 
 **Login da equipe**
 
@@ -514,3 +516,4 @@ Os cards foram escritos antes do retorno da Camila. Ainda falta aplicar no quadr
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 13/11/2026 | [Design inicial](superpowers/specs/2026-11-13-portal-fotos-pdv-design.md) e criação dos 18 cards                                                   |
 | 18/11/2026 | Documentação completa do projeto. Incorpora o retorno da Camila: o fluxo de hoje com WhatsApp e e-mail, e o envio de fotos e vídeos pelo associado |
+| 01/12/2026 | Card #7: cadastro de associados e lojas em `/admin/associados`, com várias lojas por associado e a regra de que o desativado não recebe código     |
